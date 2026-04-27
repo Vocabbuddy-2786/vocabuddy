@@ -2,11 +2,11 @@
 "use client"
 
 import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
-import { doc } from "firebase/firestore";
+import { doc, collection } from "firebase/firestore";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Flame, Star, Target, BookOpen, Award, Settings, LogOut, ShieldCheck } from "lucide-react";
+import { Flame, Star, Target, BookOpen, Award, Settings, LogOut } from "lucide-react";
 import { signOut } from "firebase/auth";
 import { useAuth } from "@/firebase";
 import { cn } from "@/lib/utils";
@@ -27,9 +27,9 @@ export default function ProfilePage() {
   const userRef = useMemoFirebase(() => user ? doc(db, "users", user.uid) : null, [db, user]);
   const { data: profile, isLoading: isProfileLoading } = useDoc(userRef);
 
-  const wordsRef = useMemoFirebase(() => user ? doc(db, "users", user.uid, "userWords") : null, [db, user]);
-  // Re-using collection hook for word count
-  const { data: userWords } = useCollection(useMemoFirebase(() => user ? doc(db, "users", user.uid, "userWords") : null, [db, user]) as any);
+  // Fix: Changed doc() to collection() for the subcollection path
+  const userWordsRef = useMemoFirebase(() => user ? collection(db, "users", user.uid, "userWords") : null, [db, user]);
+  const { data: userWords } = useCollection(userWordsRef);
 
   const wordCount = userWords?.length || 0;
 
@@ -105,7 +105,6 @@ export default function ProfilePage() {
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {badges.map((badge, i) => {
-            // Simplified achievement logic
             const isEarned = (badge.name === "First Steps" && wordCount >= 1) || 
                              (badge.name === "Vocabulary 10" && wordCount >= 10);
                              
