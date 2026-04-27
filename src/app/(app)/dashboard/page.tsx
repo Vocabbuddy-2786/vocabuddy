@@ -8,7 +8,7 @@ import { WordCard } from "@/components/word-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { toast } from "@/hooks/use-toast";
-import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase, setDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase";
+import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase, setDocumentNonBlocking } from "@/firebase";
 import { doc, collection } from "firebase/firestore";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import Link from "next/link";
@@ -67,10 +67,11 @@ export default function DashboardPage() {
     if (!user) return;
     const userRef = doc(db, "users", user.uid);
     
-    updateDocumentNonBlocking(userRef, {
+    // Using setDocumentNonBlocking with merge: true is more robust than update
+    setDocumentNonBlocking(userRef, {
       targetLanguage: value,
       updatedAt: new Date().toISOString()
-    });
+    }, { merge: true });
 
     toast({
       title: "Language Updated",
