@@ -1,0 +1,41 @@
+
+{
+  "predefinedQuizzes": [
+    {
+      "id": "quiz_beginner_1",
+      "title": "Daily Essentials",
+      "questions": [
+        {
+          "word": "Vibrant",
+          "questionText": "What is the meaning of 'Vibrant'?",
+          "options": ["Full of energy and enthusiasm", "Quiet and dull", "Old and broken", "Fast and scary"],
+          "correctAnswer": "Full of energy and enthusiasm"
+        },
+        {
+          "word": "Diligent",
+          "questionText": "If someone is 'Diligent', they are...",
+          "options": ["Careful and hard-working", "Lazy and tired", "Angry and loud", "Strong and tall"],
+          "correctAnswer": "Careful and hard-working"
+        }
+      ]
+    },
+    {
+      "id": "quiz_advanced_1",
+      "title": "Academic Mastery",
+      "questions": [
+        {
+          "word": "Ephemeral",
+          "questionText": "Something that is 'Ephemeral' lasts for...",
+          "options": ["A very short time", "Forever", "Exactly one year", "A long decade"],
+          "correctAnswer": "A very short time"
+        },
+        {
+          "word": "Eloquent",
+          "questionText": "An 'Eloquent' speaker is...",
+          "options": ["Fluent and persuasive", "Quiet and shy", "Difficult to understand", "Aggressive"],
+          "correctAnswer": "Fluent and persuasive"
+        }
+      ]
+    }
+  ]
+}

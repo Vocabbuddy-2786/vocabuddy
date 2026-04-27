@@ -1,0 +1,85 @@
+
+{
+  "words": [
+    {
+      "word": "Ephemeral",
+      "meaning": "Lasting for a very short time.",
+      "example": "The beauty of the sunset was ephemeral, lasting only a few minutes.",
+      "pronunciation": "/əˈfem(ə)rəl/",
+      "difficulty": "Advanced",
+      "category": "Academic"
+    },
+    {
+      "word": "Resilient",
+      "meaning": "Able to withstand or recover quickly from difficult conditions.",
+      "example": "She is a resilient person who doesn't let failure stop her.",
+      "pronunciation": "/rəˈzilyənt/",
+      "difficulty": "Intermediate",
+      "category": "Everyday English"
+    },
+    {
+      "word": "Obscure",
+      "meaning": "Not discovered or known about; uncertain.",
+      "example": "The origins of the ritual are obscure and lost to time.",
+      "pronunciation": "/əbˈskyo͝or/",
+      "difficulty": "Intermediate",
+      "category": "Academic"
+    },
+    {
+      "word": "Diligent",
+      "meaning": "Having or showing care and conscientiousness in one's work or duties.",
+      "example": "He was a diligent student who always finished his homework on time.",
+      "pronunciation": "/ˈdilijənt/",
+      "difficulty": "Beginner",
+      "category": "Business"
+    },
+    {
+      "word": "Vibrant",
+      "meaning": "Full of energy and enthusiasm; bright and striking.",
+      "example": "The city has a vibrant nightlife with many clubs and bars.",
+      "pronunciation": "/ˈvībrənt/",
+      "difficulty": "Beginner",
+      "category": "Everyday English"
+    },
+    {
+      "word": "Innovation",
+      "meaning": "The action or process of innovating; a new method, idea, or product.",
+      "example": "Technological innovation has changed the way we communicate.",
+      "pronunciation": "/ˌinəˈvāSH(ə)n/",
+      "difficulty": "Intermediate",
+      "category": "Tech"
+    },
+    {
+      "word": "Eloquent",
+      "meaning": "Fluent or persuasive in speaking or writing.",
+      "example": "She gave an eloquent speech that moved the entire audience.",
+      "pronunciation": "/ˈeləkwənt/",
+      "difficulty": "Advanced",
+      "category": "Academic"
+    },
+    {
+      "word": "Pragmatic",
+      "meaning": "Dealing with things sensibly and realistically in a way that is based on practical considerations.",
+      "example": "A pragmatic approach to management is often the most effective.",
+      "pronunciation": "/praɡˈmadik/",
+      "difficulty": "Intermediate",
+      "category": "Business"
+    },
+    {
+      "word": "Serenity",
+      "meaning": "The state of being calm, peaceful, and untroubled.",
+      "example": "The garden was a place of total serenity and peace.",
+      "pronunciation": "/səˈrenədē/",
+      "difficulty": "Intermediate",
+      "category": "Nature"
+    },
+    {
+      "word": "Meticulous",
+      "meaning": "Showing great attention to detail; very careful and precise.",
+      "example": "The architect was meticulous in his planning of the building.",
+      "pronunciation": "/məˈtikyələs/",
+      "difficulty": "Advanced",
+      "category": "Business"
+    }
+  ]
+}

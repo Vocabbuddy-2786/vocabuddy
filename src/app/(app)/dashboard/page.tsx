@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState, useEffect } from "react";
@@ -12,7 +13,7 @@ import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase, setDocum
 import { doc, collection } from "firebase/firestore";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import Link from "next/link";
-import vocabularyData from "@/lib/vocabulary-data.json";
+import { getFullVocabulary } from "@/lib/data-loader";
 
 export default function DashboardPage() {
   const { user } = useUser();
@@ -29,10 +30,11 @@ export default function DashboardPage() {
   useEffect(() => {
     const today = new Date();
     const daySeed = today.getFullYear() * 1000 + today.getMonth() * 100 + today.getDate();
+    const fullVocab = getFullVocabulary();
     
-    const shuffled = [...vocabularyData.words].sort((a, b) => {
-      const hashA = (a.word.length + daySeed) % vocabularyData.words.length;
-      const hashB = (b.word.length + daySeed) % vocabularyData.words.length;
+    const shuffled = [...fullVocab].sort((a, b) => {
+      const hashA = (a.word.length + daySeed) % fullVocab.length;
+      const hashB = (b.word.length + daySeed) % fullVocab.length;
       return hashA - hashB;
     });
 
@@ -67,7 +69,6 @@ export default function DashboardPage() {
     if (!user) return;
     const userRef = doc(db, "users", user.uid);
     
-    // Using setDocumentNonBlocking with merge: true is more robust than update
     setDocumentNonBlocking(userRef, {
       targetLanguage: value,
       updatedAt: new Date().toISOString()

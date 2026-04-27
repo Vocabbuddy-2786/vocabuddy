@@ -10,14 +10,7 @@ import { toast } from "@/hooks/use-toast";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, doc, setDoc, updateDoc, increment } from "firebase/firestore";
 import Link from "next/link";
-import vocabularyData from "@/lib/vocabulary-data.json";
-
-interface QuizQuestion {
-  word: string;
-  questionText: string;
-  options: string[];
-  correctAnswer: string;
-}
+import { getFullVocabulary, getPredefinedQuizzes, QuizQuestion } from "@/lib/data-loader";
 
 export default function QuizPage() {
   const { user } = useUser();
@@ -30,51 +23,51 @@ export default function QuizPage() {
   const [score, setScore] = useState(0);
   const [finished, setFinished] = useState(false);
 
-  // Fetch real learned words
   const userWordsRef = useMemoFirebase(() => user ? collection(db, "users", user.uid, "userWords") : null, [db, user]);
   const { data: userWords, isLoading: isWordsLoading } = useCollection(userWordsRef);
 
   useEffect(() => {
-    if (!isWordsLoading && userWords) {
-      generateQuizLocally();
+    if (!isWordsLoading) {
+      generateQuiz();
     }
   }, [isWordsLoading, userWords]);
 
-  const generateQuizLocally = () => {
-    if (!userWords || userWords.length < 3) {
-      setLoading(false);
-      return;
-    }
-
+  const generateQuiz = () => {
     setLoading(true);
     setFinished(false);
     setCurrentIdx(0);
     setScore(0);
 
-    // Pick 5 words from user's learned words
-    const selected = [...userWords].sort(() => 0.5 - Math.random()).slice(0, 5);
-    
-    const generated: QuizQuestion[] = selected.map(uw => {
-      const correctWordData = uw.wordData;
+    // If user has enough words, generate dynamic quiz
+    if (userWords && userWords.length >= 3) {
+      const selected = [...userWords].sort(() => 0.5 - Math.random()).slice(0, 5);
+      const fullVocab = getFullVocabulary();
       
-      // Get 3 distractors from the rest of the library
-      const distractors = vocabularyData.words
-        .filter(w => w.word !== correctWordData.word)
-        .sort(() => 0.5 - Math.random())
-        .slice(0, 3)
-        .map(w => w.meaning);
+      const generated: QuizQuestion[] = selected.map(uw => {
+        const correctWordData = uw.wordData;
+        const distractors = fullVocab
+          .filter(w => w.word !== correctWordData.word)
+          .sort(() => 0.5 - Math.random())
+          .slice(0, 3)
+          .map(w => w.meaning);
 
-      const options = [correctWordData.meaning, ...distractors].sort(() => 0.5 - Math.random());
+        const options = [correctWordData.meaning, ...distractors].sort(() => 0.5 - Math.random());
 
-      return {
-        word: correctWordData.word,
-        questionText: `What is the meaning of "${correctWordData.word}"?`,
-        correctAnswer: correctWordData.meaning,
-        options: options
-      };
-    });
-
-    setQuestions(generated);
+        return {
+          word: correctWordData.word,
+          questionText: `What is the meaning of "${correctWordData.word}"?`,
+          correctAnswer: correctWordData.meaning,
+          options: options
+        };
+      });
+      setQuestions(generated);
+    } else {
+      // Fallback to predefined quizzes
+      const predefined = getPredefinedQuizzes();
+      const randomQuiz = predefined[Math.floor(Math.random() * predefined.length)];
+      setQuestions(randomQuiz.questions);
+    }
+    
     setLoading(false);
   };
 
@@ -90,7 +83,6 @@ export default function QuizPage() {
       setScore(s => s + 1);
     }
 
-    // Update individual word mastery in background
     const wordId = q.word.toLowerCase();
     const wordRef = doc(db, "users", user.uid, "userWords", wordId);
     updateDoc(wordRef, {
@@ -111,7 +103,6 @@ export default function QuizPage() {
     } else {
       setFinished(true);
       
-      // Save quiz result
       const quizRef = doc(collection(db, "users", user.uid, "quizAttempts"));
       setDoc(quizRef, {
         id: quizRef.id,
@@ -121,14 +112,12 @@ export default function QuizPage() {
         quizDate: new Date().toISOString(),
       });
 
-      // Update total points
       const profileRef = doc(db, "users", user.uid);
       updateDoc(profileRef, {
         points: increment(score * 20),
         updatedAt: new Date().toISOString(),
       });
       
-      // Also update leaderboard
       updateDoc(doc(db, "leaderboard_entries", user.uid), {
         points: increment(score * 20),
         updatedAt: new Date().toISOString(),
@@ -144,23 +133,6 @@ export default function QuizPage() {
            <BookOpen className="h-8 w-8 text-primary absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
         </div>
         <p className="text-xl font-bold animate-pulse">Setting up your quiz...</p>
-      </div>
-    );
-  }
-
-  if (!userWords || userWords.length < 3) {
-    return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center text-center space-y-6 px-6">
-        <div className="w-20 h-20 bg-muted rounded-full flex items-center justify-center">
-          <BookOpen className="w-10 h-10 text-muted-foreground" />
-        </div>
-        <div className="space-y-2">
-          <h2 className="text-2xl font-bold">Not Enough Words</h2>
-          <p className="text-muted-foreground max-w-sm">You need to learn at least 3 words to generate an adaptive quiz. Head back to the dashboard to find more!</p>
-        </div>
-        <Button className="rounded-full px-8 h-12 font-bold brand-gradient text-white" asChild>
-          <Link href="/dashboard">Explore Dashboard</Link>
-        </Button>
       </div>
     );
   }
@@ -199,7 +171,7 @@ export default function QuizPage() {
         </div>
 
         <div className="flex flex-col space-y-3">
-          <Button onClick={generateQuizLocally} className="h-14 rounded-2xl brand-gradient text-white font-bold text-lg shadow-lg">
+          <Button onClick={generateQuiz} className="h-14 rounded-2xl brand-gradient text-white font-bold text-lg shadow-lg">
             <RotateCcw className="mr-2 h-5 w-5" /> Retake Quiz
           </Button>
           <Button variant="outline" className="h-14 rounded-2xl font-bold text-lg" asChild>

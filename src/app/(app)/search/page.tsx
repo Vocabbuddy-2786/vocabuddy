@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState } from "react";
@@ -10,7 +11,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase, setDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase";
 import { doc, collection } from "firebase/firestore";
-import vocabularyData from "@/lib/vocabulary-data.json";
+import { findWordByTerm } from "@/lib/data-loader";
 
 export default function SearchPage() {
   const { user } = useUser();
@@ -29,7 +30,7 @@ export default function SearchPage() {
     const searchTerm = query.trim().toLowerCase();
     if (!searchTerm) return;
 
-    const found = vocabularyData.words.find(w => w.word.toLowerCase() === searchTerm);
+    const found = findWordByTerm(searchTerm);
     
     if (found) {
       setResult(found);
@@ -37,7 +38,7 @@ export default function SearchPage() {
       setResult(null);
       toast({
         title: "Word Not Found",
-        description: "This word isn't in our current library. Try 'Ephemeral' or 'Resilient'!",
+        description: "This word isn't in our current library. Try 'Eloquent' or 'Vibrant'!",
         variant: "destructive",
       });
     }
