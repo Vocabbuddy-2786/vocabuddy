@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, useEffect } from "react";
@@ -9,8 +8,8 @@ import { WordCard } from "@/components/word-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { toast } from "@/hooks/use-toast";
-import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
-import { doc, setDoc, collection, updateDoc } from "firebase/firestore";
+import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase, setDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase";
+import { doc, collection } from "firebase/firestore";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import Link from "next/link";
 import vocabularyData from "@/lib/vocabulary-data.json";
@@ -21,20 +20,16 @@ export default function DashboardPage() {
   const [dailyWords, setDailyWords] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Fetch real user profile
   const userProfileRef = useMemoFirebase(() => user ? doc(db, "users", user.uid) : null, [db, user]);
   const { data: profile } = useDoc(userProfileRef);
 
-  // Fetch user's saved words to check progress for today
   const userWordsRef = useMemoFirebase(() => user ? collection(db, "users", user.uid, "userWords") : null, [db, user]);
   const { data: userWords } = useCollection(userWordsRef);
 
   useEffect(() => {
-    // Selection logic based on day to keep it consistent for the user today
     const today = new Date();
     const daySeed = today.getFullYear() * 1000 + today.getMonth() * 100 + today.getDate();
     
-    // Simple deterministic randomizer
     const shuffled = [...vocabularyData.words].sort((a, b) => {
       const hashA = (a.word.length + daySeed) % vocabularyData.words.length;
       const hashB = (b.word.length + daySeed) % vocabularyData.words.length;
@@ -51,7 +46,7 @@ export default function DashboardPage() {
     const wordId = wordData.word.toLowerCase();
     const saveRef = doc(db, "users", user.uid, "userWords", wordId);
     
-    setDoc(saveRef, {
+    setDocumentNonBlocking(saveRef, {
       id: wordId,
       userId: user.uid,
       wordData: wordData,
@@ -71,24 +66,24 @@ export default function DashboardPage() {
   const handleLanguageChange = (value: string) => {
     if (!user) return;
     const userRef = doc(db, "users", user.uid);
-    updateDoc(userRef, {
+    
+    updateDocumentNonBlocking(userRef, {
       targetLanguage: value,
       updatedAt: new Date().toISOString()
     });
+
     toast({
       title: "Language Updated",
       description: `Target language set to ${value === "none" ? "English Only" : value}.`,
     });
   };
 
-  // Calculate today's progress based on words learned today
   const todayString = new Date().toDateString();
   const learnedToday = userWords?.filter(w => new Date(w.learnedAt).toDateString() === todayString).length || 0;
   const progress = Math.min((learnedToday / 5) * 100, 100);
 
   return (
     <div className="space-y-8">
-      {/* Header / Mission Section */}
       <section className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <h1 className="text-3xl font-bold tracking-tight text-foreground">
@@ -97,7 +92,7 @@ export default function DashboardPage() {
           <div className="flex items-center space-x-3">
             <div className="flex items-center space-x-2 bg-white/50 border border-border px-3 py-1.5 rounded-full shadow-sm">
               <Globe className="w-4 h-4 text-primary" />
-              <Select defaultValue={profile?.targetLanguage || "none"} onValueChange={handleLanguageChange}>
+              <Select value={profile?.targetLanguage || "none"} onValueChange={handleLanguageChange}>
                 <SelectTrigger className="border-none bg-transparent h-auto p-0 focus:ring-0 text-xs font-bold uppercase tracking-wider">
                   <SelectValue placeholder="Language" />
                 </SelectTrigger>
@@ -139,7 +134,6 @@ export default function DashboardPage() {
         </div>
       </section>
 
-      {/* Daily Words Section */}
       <section className="space-y-6">
         <div className="flex items-center justify-between">
           <h3 className="text-xl font-bold">Daily Vocabulary</h3>

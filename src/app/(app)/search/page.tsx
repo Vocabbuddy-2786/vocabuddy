@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState } from "react";
@@ -9,8 +8,8 @@ import { WordCard } from "@/components/word-card";
 import { toast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from "@/firebase";
-import { doc, setDoc, collection, updateDoc } from "firebase/firestore";
+import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase, setDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase";
+import { doc, collection } from "firebase/firestore";
 import vocabularyData from "@/lib/vocabulary-data.json";
 
 export default function SearchPage() {
@@ -19,11 +18,9 @@ export default function SearchPage() {
   const [query, setQuery] = useState("");
   const [result, setResult] = useState<any | null>(null);
 
-  // Get profile for language preference
   const userProfileRef = useMemoFirebase(() => user ? doc(db, "users", user.uid) : null, [db, user]);
   const { data: profile } = useDoc(userProfileRef);
 
-  // Check if result is already in collection
   const userWordsRef = useMemoFirebase(() => user ? collection(db, "users", user.uid, "userWords") : null, [db, user]);
   const { data: userWords } = useCollection(userWordsRef);
 
@@ -52,7 +49,7 @@ export default function SearchPage() {
     const wordId = result.word.toLowerCase();
     const saveRef = doc(db, "users", user.uid, "userWords", wordId);
     
-    setDoc(saveRef, {
+    setDocumentNonBlocking(saveRef, {
       id: wordId,
       userId: user.uid,
       wordData: result,
@@ -72,7 +69,7 @@ export default function SearchPage() {
   const handleLanguageChange = (value: string) => {
     if (!user) return;
     const userRef = doc(db, "users", user.uid);
-    updateDoc(userRef, {
+    updateDocumentNonBlocking(userRef, {
       targetLanguage: value,
       updatedAt: new Date().toISOString()
     });
@@ -90,7 +87,7 @@ export default function SearchPage() {
         
         <div className="flex items-center space-x-2 bg-white/50 border border-border px-3 py-1.5 rounded-full shadow-sm self-start sm:self-center">
           <Globe className="w-4 h-4 text-primary" />
-          <Select defaultValue={profile?.targetLanguage || "none"} onValueChange={handleLanguageChange}>
+          <Select value={profile?.targetLanguage || "none"} onValueChange={handleLanguageChange}>
             <SelectTrigger className="border-none bg-transparent h-auto p-0 focus:ring-0 text-xs font-bold uppercase tracking-wider min-w-[100px]">
               <SelectValue placeholder="Language" />
             </SelectTrigger>
