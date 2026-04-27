@@ -1,0 +1,181 @@
+"use client"
+
+import { useState, useEffect } from "react";
+import { generateAdaptiveQuiz, type GenerateAdaptiveQuizOutput } from "@/ai/flows/generate-adaptive-quiz";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { Loader2, CheckCircle2, XCircle, ChevronRight, Trophy, RotateCcw } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { toast } from "@/hooks/use-toast";
+
+// Mock learned words for demo purposes if DB is empty
+const mockLearnedWords = [
+  { word: "Resilient", meaning: "Able to withstand or recover quickly from difficult conditions.", example: "She is a resilient woman who overcomes every obstacle.", pronunciation: "/rɪˈzɪl.jənt/", translations: { french: "résilient", german: "belastbar", spanish: "resiliente" }, difficulty: "Advanced", category: "Personality" },
+  { word: "Ephemeral", meaning: "Lasting for a very short time.", example: "The ephemeral beauty of a sunset.", pronunciation: "/ɪˈfem.ər.əl/", translations: { french: "éphémère", german: "vergänglich", spanish: "efímero" }, difficulty: "Advanced", category: "Time" },
+  { word: "Inquisitive", meaning: "Curious or inquiring.", example: "He has a very inquisitive mind.", pronunciation: "/ɪnˈkwɪz.ɪ.tɪv/", translations: { french: "curieux", german: "neugierig", spanish: "inquisitivo" }, difficulty: "Intermediate", category: "Personality" },
+  { word: "Pragmatic", meaning: "Dealing with things sensibly and realistically.", example: "We need a pragmatic approach to this problem.", pronunciation: "/præɡˈmæt.ɪk/", translations: { french: "pragmatique", german: "pragmatisch", spanish: "pragmático" }, difficulty: "Intermediate", category: "Business" },
+  { word: "Lethargic", meaning: "Affected by lethargy; sluggish and apathetic.", example: "I felt lethargic after the long flight.", pronunciation: "/ləˈθɑː.dʒɪk/", translations: { french: "léthargique", german: "lethargisch", spanish: "letárgico" }, difficulty: "Intermediate", category: "Everyday English" }
+];
+
+export default function QuizPage() {
+  const [quiz, setQuiz] = useState<GenerateAdaptiveQuizOutput | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [currentIdx, setCurrentIdx] = useState(0);
+  const [selectedOption, setSelectedOption] = useState<string | null>(null);
+  const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
+  const [score, setScore] = useState(0);
+  const [finished, setFinished] = useState(false);
+
+  useEffect(() => {
+    loadQuiz();
+  }, []);
+
+  const loadQuiz = async () => {
+    setLoading(true);
+    setFinished(false);
+    setCurrentIdx(0);
+    setScore(0);
+    try {
+      const data = await generateAdaptiveQuiz({
+        learnedWords: mockLearnedWords,
+        weakWords: [],
+        numQuestions: 5
+      });
+      setQuiz(data);
+    } catch (error) {
+      console.error(error);
+      toast({ title: "Quiz Failed", description: "Could not generate quiz. Try again later.", variant: "destructive" });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleOptionClick = (option: string) => {
+    if (selectedOption !== null) return;
+    setSelectedOption(option);
+    const correct = option === quiz?.questions[currentIdx].correctAnswer;
+    setIsCorrect(correct);
+    if (correct) setScore(s => s + 1);
+  };
+
+  const handleNext = () => {
+    if (currentIdx < (quiz?.questions.length || 0) - 1) {
+      setCurrentIdx(i => i + 1);
+      setSelectedOption(null);
+      setIsCorrect(null);
+    } else {
+      setFinished(true);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-[70vh] flex flex-col items-center justify-center space-y-6">
+        <div className="relative">
+           <Loader2 className="h-16 w-16 text-primary animate-spin" />
+           <BookOpen className="h-8 w-8 text-primary absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
+        </div>
+        <p className="text-xl font-bold animate-pulse">Building your adaptive quiz...</p>
+      </div>
+    );
+  }
+
+  if (finished) {
+    const percentage = (score / (quiz?.questions.length || 5)) * 100;
+    return (
+      <div className="max-w-md mx-auto space-y-8 animate-in zoom-in duration-300">
+        <div className="text-center space-y-4 pt-10">
+          <div className="inline-flex items-center justify-center w-24 h-24 rounded-full brand-gradient text-white mb-2 shadow-xl">
+            <Trophy className="w-12 h-12" />
+          </div>
+          <h1 className="text-4xl font-extrabold text-foreground">Quiz Complete!</h1>
+          <p className="text-xl text-muted-foreground">You scored {score} out of {quiz?.questions.length}</p>
+        </div>
+
+        <div className="bg-white p-8 rounded-3xl shadow-sm border border-border space-y-6">
+          <div className="space-y-2">
+             <div className="flex justify-between text-sm font-bold uppercase tracking-wider text-muted-foreground">
+               <span>Accuracy</span>
+               <span>{percentage}%</span>
+             </div>
+             <Progress value={percentage} className="h-4 rounded-full" />
+          </div>
+          
+          <div className="grid grid-cols-2 gap-4">
+            <div className="p-4 rounded-2xl bg-green-50 text-green-700 border border-green-100 text-center">
+               <p className="text-2xl font-black">{score}</p>
+               <p className="text-xs uppercase font-bold">Correct</p>
+            </div>
+            <div className="p-4 rounded-2xl bg-blue-50 text-blue-700 border border-blue-100 text-center">
+               <p className="text-2xl font-black">+{score * 20}</p>
+               <p className="text-xs uppercase font-bold">Points</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-col space-y-3">
+          <Button onClick={loadQuiz} className="h-14 rounded-2xl brand-gradient text-white font-bold text-lg shadow-lg">
+            <RotateCcw className="mr-2 h-5 w-5" /> Retake Quiz
+          </Button>
+          <Button variant="outline" className="h-14 rounded-2xl font-bold text-lg" asChild>
+            <a href="/">Back to Home</a>
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  const q = quiz?.questions[currentIdx];
+  if (!q) return null;
+
+  return (
+    <div className="max-w-2xl mx-auto space-y-8 pb-20">
+      <div className="space-y-4">
+        <div className="flex justify-between items-center text-sm font-bold text-muted-foreground uppercase tracking-widest">
+          <span>Question {currentIdx + 1} of {quiz.questions.length}</span>
+          <span>{score} Score</span>
+        </div>
+        <Progress value={((currentIdx + 1) / quiz.questions.length) * 100} className="h-2" />
+      </div>
+
+      <div className="space-y-6">
+        <h2 className="text-3xl font-bold text-foreground leading-tight">{q.questionText}</h2>
+        <div className="grid gap-3">
+          {q.options.map((option, i) => {
+            const isSelected = selectedOption === option;
+            const isCorrectOption = option === q.correctAnswer;
+            const showCorrection = selectedOption !== null;
+
+            return (
+              <button
+                key={i}
+                disabled={selectedOption !== null}
+                onClick={() => handleOptionClick(option)}
+                className={cn(
+                  "flex items-center justify-between p-6 rounded-2xl border-2 text-left transition-all duration-200",
+                  isSelected && !showCorrection && "border-primary bg-primary/5",
+                  showCorrection && isCorrectOption && "border-green-500 bg-green-50 text-green-700",
+                  showCorrection && isSelected && !isCorrectOption && "border-destructive bg-destructive/5 text-destructive",
+                  !isSelected && !isCorrectOption && showCorrection && "border-border opacity-50",
+                  !showCorrection && "border-border hover:border-primary/50 hover:bg-muted/50"
+                )}
+              >
+                <span className="text-lg font-medium">{option}</span>
+                {showCorrection && isCorrectOption && <CheckCircle2 className="h-6 w-6 text-green-500" />}
+                {showCorrection && isSelected && !isCorrectOption && <XCircle className="h-6 w-6 text-destructive" />}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {selectedOption !== null && (
+        <div className="animate-in slide-in-from-bottom-4 duration-300">
+          <Button onClick={handleNext} className="w-full h-16 rounded-2xl text-xl font-bold brand-gradient text-white shadow-xl">
+            {currentIdx === quiz.questions.length - 1 ? "Finish Quiz" : "Continue"} <ChevronRight className="ml-2 h-6 w-6" />
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}

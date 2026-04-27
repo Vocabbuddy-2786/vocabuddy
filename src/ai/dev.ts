@@ -1,1 +1,6 @@
-// Flows will be imported for their side effects in this file.
+import { config } from 'dotenv';
+config();
+
+import '@/ai/flows/lookup-word-details.ts';
+import '@/ai/flows/generate-daily-vocab.ts';
+import '@/ai/flows/generate-adaptive-quiz.ts';

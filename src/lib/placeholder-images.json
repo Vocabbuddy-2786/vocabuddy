@@ -1,3 +1,16 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "avatar-user",
+      "description": "User profile avatar",
+      "imageUrl": "https://picsum.photos/seed/user123/200/200",
+      "imageHint": "user avatar"
+    },
+    {
+      "id": "hero-dashboard",
+      "description": "Dashboard hero background",
+      "imageUrl": "https://picsum.photos/seed/voca-hero/1200/400",
+      "imageHint": "education background"
+    }
+  ]
 }
