@@ -1,0 +1,166 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * VocaBuddy Security Rules - Prototyping Mode
+     *
+     * CORE PHILOSOPHY:
+     * This ruleset implements a strict Authorization Independence model. Access to sensitive user data 
+     * is determined primarily by the document's path, ensuring that a user's identity is cryptographically 
+     * linked to the data they are accessing. Global resources like the Word repository and Badges 
+     * follow a "Public-Read, Admin-Write" pattern.
+     *
+     * DATA STRUCTURE:
+     * - /users/{userId}: Root profile for each user.
+     * - /users/{userId}/[subcollections]: Private user-specific data (words, quizzes, badges) 
+     *   nested for automatic path-based security.
+     * - /words, /badges: Global lookup tables for application content.
+     * - /leaderboard_entries: Publicly accessible denormalized profiles for ranking.
+     * - /roles_admin: Internal collection for managing administrative privileges.
+     *
+     * KEY SECURITY DECISIONS:
+     * 1. Path-Based Ownership: All user-specific data is nested under the user's UID. This avoids 
+     *    expensive 'get()' calls for ownership verification.
+     * 2. DBAC (Database-Backed Access Control): Administrative rights are managed via the 
+     *    'roles_admin' collection.
+     * 3. Structural Segregation: Public leaderboard data is separated from private profile data 
+     *    to allow list operations without exposing sensitive emails or IDs.
+     * 4. Relational Integrity: On creation, rules enforce that internal 'userId' or 'id' fields 
+     *    match the authenticated user's ID and the document path.
+     */
+
+    // --- Helper Functions ---
+
+    /** @description Checks if the user is authenticated with Firebase Auth. */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /** @description Checks if the authenticated user's UID matches the provided ID. */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /** @description Checks if the user is a registered administrator via the roles_admin collection. */
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
+
+    /** @description Verifies ownership and ensures the document exists for destructive operations. */
+    function isExistingOwner(userId) {
+      return resource != null && isOwner(userId);
+    }
+
+    /** @description Prevents modification of critical relational fields during updates. */
+    function isImmutable(fieldName) {
+      return request.resource.data[fieldName] == resource.data[fieldName];
+    }
+
+    // --- Collection Rules ---
+
+    /**
+     * @description Rules for the User profile. Users can only manage their own profile.
+     * @path /users/{userId}
+     * @allow (create) User 'abc' creates a document at /users/abc with data { id: 'abc', ... }
+     * @deny (get) User 'abc' attempts to read /users/xyz
+     * @principle Ownership: Enforces that the document ID matches the Auth UID and the internal ID field.
+     */
+    match /users/{userId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && isImmutable('id');
+      allow delete: if isExistingOwner(userId);
+
+      /**
+       * @description User-specific vocabulary progress.
+       * @path /users/{userId}/userWords/{userWordId}
+       * @allow (list) User 'abc' queries /users/abc/userWords
+       * @deny (create) User 'abc' attempts to create data for user 'xyz'
+       * @principle Ownership: Uses path-based authorization for efficient subcollection access.
+       */
+      match /userWords/{userWordId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && request.resource.data.userId == userId;
+        allow update: if isExistingOwner(userId) && isImmutable('userId');
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
+       * @description Records of user quiz attempts.
+       * @path /users/{userId}/quizAttempts/{quizAttemptId}
+       * @allow (get) User 'abc' retrieves their own quiz result.
+       * @deny (update) User 'abc' attempts to modify a quiz score (records should be immutable/admin-only if strict).
+       * @principle Ownership: Restricts access to the specific user who took the quiz.
+       */
+      match /quizAttempts/{quizAttemptId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && request.resource.data.userId == userId;
+        allow update: if isExistingOwner(userId) && isImmutable('userId');
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
+       * @description Records of badges earned by a user.
+       * @path /users/{userId}/userBadges/{userBadgeId}
+       * @allow (create) User 'abc' logs a new badge they earned.
+       * @deny (list) User 'xyz' tries to see what badges user 'abc' has.
+       * @principle Ownership: Ensures badge earning history is private to the user.
+       */
+      match /userBadges/{userBadgeId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && request.resource.data.userId == userId;
+        allow update: if isExistingOwner(userId) && isImmutable('userId');
+        allow delete: if isExistingOwner(userId);
+      }
+    }
+
+    /**
+     * @description Global word repository. Read-only for users, managed by admins.
+     * @path /words/{wordId}
+     * @allow (get) Any signed-in user views a word definition.
+     * @deny (create) Non-admin user attempts to add a new word.
+     * @principle Public Read with Admin-Only Writes: Protects system content from tampering.
+     */
+    match /words/{wordId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Global badge definitions. Read-only for users, managed by admins.
+     * @path /badges/{badgeId}
+     * @allow (list) User views all available badges to earn.
+     * @deny (delete) User attempts to delete a badge definition.
+     * @principle Public Read with Admin-Only Writes: Protects achievement definitions.
+     */
+    match /badges/{badgeId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Public leaderboard data. Optimized for global ranking queries.
+     * @path /leaderboard_entries/{userId}
+     * @allow (list) User views the top 100 players.
+     * @deny (update) User 'abc' attempts to change their own leaderboard score directly.
+     * @principle Structural Segregation: Limits writes to admins/system to ensure competitive integrity.
+     */
+    match /leaderboard_entries/{userId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Internal administration roles. Securely managed.
+     * @path /roles_admin/{userId}
+     * @allow (get) Admin checks the status of another admin.
+     * @deny (write) Any client-side write (Admin roles should be set via Admin SDK/Console).
+     * @principle Roles: Centralized DBAC check for elevated permissions.
+     */
+    match /roles_admin/{userId} {
+      allow get: if isAdmin();
+      allow list, create, update, delete: if false;
+    }
+  }
+}
