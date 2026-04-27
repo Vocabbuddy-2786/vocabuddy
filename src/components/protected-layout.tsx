@@ -16,6 +16,7 @@ export function ProtectedLayout({ children }: ProtectedLayoutProps) {
   const router = useRouter();
 
   useEffect(() => {
+    // If auth finishes and no user is found, redirect to login (root)
     if (!isUserLoading && !user) {
       router.replace("/");
     }
