@@ -1,85 +1,247 @@
-
 {
   "words": [
     {
       "word": "Ephemeral",
       "meaning": "Lasting for a very short time.",
-      "example": "The beauty of the sunset was ephemeral, lasting only a few minutes.",
+      "example": "The beauty of the sunset was ephemeral.",
       "pronunciation": "/əˈfem(ə)rəl/",
       "difficulty": "Advanced",
       "category": "Academic"
     },
     {
       "word": "Resilient",
-      "meaning": "Able to withstand or recover quickly from difficult conditions.",
-      "example": "She is a resilient person who doesn't let failure stop her.",
+      "meaning": "Able to recover quickly from difficulties.",
+      "example": "She remained resilient after failure.",
       "pronunciation": "/rəˈzilyənt/",
       "difficulty": "Intermediate",
       "category": "Everyday English"
     },
     {
       "word": "Obscure",
-      "meaning": "Not discovered or known about; uncertain.",
-      "example": "The origins of the ritual are obscure and lost to time.",
+      "meaning": "Not well known or unclear.",
+      "example": "The meaning was obscure.",
       "pronunciation": "/əbˈskyo͝or/",
       "difficulty": "Intermediate",
       "category": "Academic"
     },
     {
       "word": "Diligent",
-      "meaning": "Having or showing care and conscientiousness in one's work or duties.",
-      "example": "He was a diligent student who always finished his homework on time.",
+      "meaning": "Hard-working and careful.",
+      "example": "He is a diligent student.",
       "pronunciation": "/ˈdilijənt/",
       "difficulty": "Beginner",
       "category": "Business"
     },
     {
       "word": "Vibrant",
-      "meaning": "Full of energy and enthusiasm; bright and striking.",
-      "example": "The city has a vibrant nightlife with many clubs and bars.",
+      "meaning": "Full of energy and life.",
+      "example": "The city is vibrant.",
       "pronunciation": "/ˈvībrənt/",
       "difficulty": "Beginner",
       "category": "Everyday English"
     },
     {
       "word": "Innovation",
-      "meaning": "The action or process of innovating; a new method, idea, or product.",
-      "example": "Technological innovation has changed the way we communicate.",
+      "meaning": "A new idea or method.",
+      "example": "Innovation drives growth.",
       "pronunciation": "/ˌinəˈvāSH(ə)n/",
       "difficulty": "Intermediate",
       "category": "Tech"
     },
     {
       "word": "Eloquent",
-      "meaning": "Fluent or persuasive in speaking or writing.",
-      "example": "She gave an eloquent speech that moved the entire audience.",
+      "meaning": "Fluent and persuasive.",
+      "example": "She gave an eloquent speech.",
       "pronunciation": "/ˈeləkwənt/",
       "difficulty": "Advanced",
       "category": "Academic"
     },
     {
       "word": "Pragmatic",
-      "meaning": "Dealing with things sensibly and realistically in a way that is based on practical considerations.",
-      "example": "A pragmatic approach to management is often the most effective.",
+      "meaning": "Practical and realistic.",
+      "example": "We need a pragmatic solution.",
       "pronunciation": "/praɡˈmadik/",
       "difficulty": "Intermediate",
       "category": "Business"
     },
     {
       "word": "Serenity",
-      "meaning": "The state of being calm, peaceful, and untroubled.",
-      "example": "The garden was a place of total serenity and peace.",
+      "meaning": "Calmness and peace.",
+      "example": "He found serenity in nature.",
       "pronunciation": "/səˈrenədē/",
       "difficulty": "Intermediate",
       "category": "Nature"
     },
     {
       "word": "Meticulous",
-      "meaning": "Showing great attention to detail; very careful and precise.",
-      "example": "The architect was meticulous in his planning of the building.",
+      "meaning": "Very careful and precise.",
+      "example": "She is meticulous with details.",
       "pronunciation": "/məˈtikyələs/",
       "difficulty": "Advanced",
       "category": "Business"
+    },
+
+    {
+      "word": "Ambitious",
+      "meaning": "Having a strong desire to succeed.",
+      "example": "He is ambitious.",
+      "pronunciation": "/æmˈbɪʃəs/",
+      "difficulty": "Beginner",
+      "category": "Business"
+    },
+    {
+      "word": "Analytical",
+      "meaning": "Using logic and reasoning.",
+      "example": "She has analytical skills.",
+      "pronunciation": "/ˌænəˈlɪtɪkəl/",
+      "difficulty": "Intermediate",
+      "category": "Academic"
+    },
+    {
+      "word": "Creative",
+      "meaning": "Using imagination.",
+      "example": "He is creative.",
+      "pronunciation": "/kriˈeɪtɪv/",
+      "difficulty": "Beginner",
+      "category": "Everyday English"
+    },
+    {
+      "word": "Efficient",
+      "meaning": "Working well with little waste.",
+      "example": "This machine is efficient.",
+      "pronunciation": "/ɪˈfɪʃənt/",
+      "difficulty": "Intermediate",
+      "category": "Tech"
+    },
+    {
+      "word": "Flexible",
+      "meaning": "Able to adapt.",
+      "example": "She is flexible.",
+      "pronunciation": "/ˈfleksəbl/",
+      "difficulty": "Beginner",
+      "category": "Everyday English"
+    },
+    {
+      "word": "Generous",
+      "meaning": "Willing to give.",
+      "example": "He is generous.",
+      "pronunciation": "/ˈdʒenərəs/",
+      "difficulty": "Beginner",
+      "category": "Everyday English"
+    },
+    {
+      "word": "Insightful",
+      "meaning": "Having deep understanding.",
+      "example": "That was insightful.",
+      "pronunciation": "/ˈɪnsaɪtfʊl/",
+      "difficulty": "Advanced",
+      "category": "Academic"
+    },
+    {
+      "word": "Logical",
+      "meaning": "Based on reasoning.",
+      "example": "That is logical.",
+      "pronunciation": "/ˈlɒdʒɪkəl/",
+      "difficulty": "Beginner",
+      "category": "Academic"
+    },
+    {
+      "word": "Motivated",
+      "meaning": "Driven to achieve.",
+      "example": "She is motivated.",
+      "pronunciation": "/ˈmoʊtɪveɪtɪd/",
+      "difficulty": "Beginner",
+      "category": "Business"
+    },
+    {
+      "word": "Optimistic",
+      "meaning": "Hopeful about future.",
+      "example": "He is optimistic.",
+      "pronunciation": "/ˌɒptɪˈmɪstɪk/",
+      "difficulty": "Beginner",
+      "category": "Everyday English"
+    },
+
+    {
+      "word": "Persistent",
+      "meaning": "Continuing despite difficulty.",
+      "example": "She is persistent.",
+      "pronunciation": "/pəˈsɪstənt/",
+      "difficulty": "Intermediate",
+      "category": "Business"
+    },
+    {
+      "word": "Precise",
+      "meaning": "Exact and accurate.",
+      "example": "Give precise details.",
+      "pronunciation": "/prɪˈsaɪs/",
+      "difficulty": "Intermediate",
+      "category": "Academic"
+    },
+    {
+      "word": "Productive",
+      "meaning": "Producing results.",
+      "example": "It was a productive day.",
+      "pronunciation": "/prəˈdʌktɪv/",
+      "difficulty": "Beginner",
+      "category": "Business"
+    },
+    {
+      "word": "Professional",
+      "meaning": "Showing skill and seriousness.",
+      "example": "Be professional.",
+      "pronunciation": "/prəˈfeʃənl/",
+      "difficulty": "Beginner",
+      "category": "Business"
+    },
+    {
+      "word": "Reliable",
+      "meaning": "Can be trusted.",
+      "example": "He is reliable.",
+      "pronunciation": "/rɪˈlaɪəbl/",
+      "difficulty": "Beginner",
+      "category": "Everyday English"
+    },
+    {
+      "word": "Responsible",
+      "meaning": "Accountable for actions.",
+      "example": "She is responsible.",
+      "pronunciation": "/rɪˈspɒnsəbl/",
+      "difficulty": "Beginner",
+      "category": "Everyday English"
+    },
+    {
+      "word": "Strategic",
+      "meaning": "Planned carefully.",
+      "example": "We need a strategic plan.",
+      "pronunciation": "/strəˈtiːdʒɪk/",
+      "difficulty": "Intermediate",
+      "category": "Business"
+    },
+    {
+      "word": "Talented",
+      "meaning": "Having skill.",
+      "example": "She is talented.",
+      "pronunciation": "/ˈtæləntɪd/",
+      "difficulty": "Beginner",
+      "category": "Everyday English"
+    },
+    {
+      "word": "Visionary",
+      "meaning": "Thinking about future ideas.",
+      "example": "He is visionary.",
+      "pronunciation": "/ˈvɪʒənəri/",
+      "difficulty": "Advanced",
+      "category": "Business"
+    },
+    {
+      "word": "Wise",
+      "meaning": "Having knowledge and experience.",
+      "example": "He is wise.",
+      "pronunciation": "/waɪz/",
+      "difficulty": "Beginner",
+      "category": "Everyday English"
     }
+
   ]
 }
