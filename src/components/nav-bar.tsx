@@ -1,3 +1,4 @@
+
 "use client"
 
 import Link from "next/link";
@@ -6,7 +7,7 @@ import { Home, Search, BookOpen, Trophy, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navItems = [
-  { icon: Home, label: "Home", href: "/" },
+  { icon: Home, label: "Home", href: "/dashboard" },
   { icon: Search, label: "Search", href: "/search" },
   { icon: BookOpen, label: "Quiz", href: "/quiz" },
   { icon: Trophy, label: "Ranks", href: "/ranks" },

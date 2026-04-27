@@ -1,93 +1,186 @@
 
 "use client"
 
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { BookOpen, Sparkles, Trophy, Globe } from "lucide-react";
+import { BookOpen, Mail, Lock, Loader2, Chrome } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useUser } from "@/firebase";
-import Link from "next/link";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
+import { useAuth, useUser } from "@/firebase";
+import { GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
+import { doc, setDoc, getDoc } from "firebase/firestore";
+import { useFirestore } from "@/firebase";
+import { toast } from "@/hooks/use-toast";
 
-export default function LandingPage() {
-  const router = useRouter();
-  const { user, isUserLoading } = useUser();
-
-  if (!isUserLoading && user) {
-    router.push("/"); // Dashboard is at root for (app) group
-  }
+export default function LoginPage() {
+  const [isLogin, setIsLogin] = useState(true);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [name, setName] = useState("");
+  const [loading, setLoading] = useState(false);
   
+  const auth = useAuth();
+  const db = useFirestore();
+  const { user, isUserLoading } = useUser();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (user && !isUserLoading) {
+      router.push("/dashboard");
+    }
+  }, [user, isUserLoading, router]);
+
+  const handleAuthSuccess = async (authUser: any) => {
+    const userRef = doc(db, "users", authUser.uid);
+    const userDoc = await getDoc(userRef);
+
+    if (!userDoc.exists()) {
+      const userData = {
+        id: authUser.uid,
+        name: authUser.displayName || name || "Learner",
+        email: authUser.email,
+        avatarUrl: authUser.photoURL || `https://picsum.photos/seed/${authUser.uid}/200/200`,
+        points: 0,
+        streak: 0,
+        level: "Beginner",
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+      await setDoc(userRef, userData);
+      
+      // Also add to leaderboard
+      await setDoc(doc(db, "leaderboard_entries", authUser.uid), userData);
+    }
+  };
+
+  const handleEmailAuth = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      if (isLogin) {
+        await signInWithEmailAndPassword(auth, email, password);
+      } else {
+        const { user: newUser } = await createUserWithEmailAndPassword(auth, email, password);
+        await updateProfile(newUser, { displayName: name });
+        await handleAuthSuccess(newUser);
+      }
+      toast({ title: isLogin ? "Welcome back!" : "Account created!" });
+    } catch (error: any) {
+      toast({
+        title: "Authentication Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleGoogleAuth = async () => {
+    setLoading(true);
+    try {
+      const provider = new GoogleAuthProvider();
+      const { user: googleUser } = await signInWithPopup(auth, provider);
+      await handleAuthSuccess(googleUser);
+      toast({ title: "Successfully signed in with Google" });
+    } catch (error: any) {
+      toast({
+        title: "Google Sign-In Failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (isUserLoading) return (
+    <div className="min-h-screen flex items-center justify-center">
+      <Loader2 className="w-10 h-10 text-primary animate-spin" />
+    </div>
+  );
+
   return (
-    <div className="min-h-screen flex flex-col font-body">
-      <header className="p-6 flex items-center justify-between bg-white border-b">
-        <div className="flex items-center space-x-2 text-primary">
-          <div className="w-10 h-10 rounded-xl brand-gradient flex items-center justify-center shadow-lg">
-            <BookOpen className="text-white w-6 h-6" />
+    <div className="min-h-screen flex items-center justify-center p-4 bg-muted/30">
+      <Card className="w-full max-w-md border-none shadow-2xl rounded-3xl overflow-hidden">
+        <CardHeader className="brand-gradient text-white text-center py-10">
+          <div className="mx-auto w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center mb-4 backdrop-blur-sm">
+            <BookOpen className="w-8 h-8" />
           </div>
-          <span className="text-2xl font-black tracking-tighter">VocaBuddy</span>
-        </div>
-        <Button variant="outline" className="rounded-full px-8 font-bold" asChild>
-          <Link href="/login">Login</Link>
-        </Button>
-      </header>
-
-      <main className="flex-1 flex flex-col">
-        {/* Hero Section */}
-        <section className="bg-white py-20 px-6 text-center space-y-8">
-          <div className="max-w-3xl mx-auto space-y-6">
-            <div className="inline-flex items-center space-x-2 bg-primary/10 text-primary px-4 py-2 rounded-full font-bold text-sm uppercase tracking-widest">
-              <Sparkles className="w-4 h-4" />
-              <span>AI-Powered Learning</span>
+          <CardTitle className="text-3xl font-black tracking-tight">VocaBuddy</CardTitle>
+          <CardDescription className="text-white/80 font-medium">
+            {isLogin ? "Welcome back to your AI learning buddy" : "Start your linguistic journey today"}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="p-8 space-y-6">
+          <form onSubmit={handleEmailAuth} className="space-y-4">
+            {!isLogin && (
+              <div className="space-y-2">
+                <div className="relative">
+                  <Input
+                    placeholder="Full Name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    required
+                    className="h-12 rounded-xl pl-4"
+                  />
+                </div>
+              </div>
+            )}
+            <div className="space-y-2">
+              <div className="relative">
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Input
+                  type="email"
+                  placeholder="Email Address"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  className="h-12 rounded-xl pl-10"
+                />
+              </div>
             </div>
-            <h1 className="text-5xl md:text-7xl font-black text-foreground leading-[1.1]">
-              Master Vocabulary with your <span className="text-primary">AI Buddy.</span>
-            </h1>
-            <p className="text-xl text-muted-foreground max-w-xl mx-auto font-medium">
-              VocaBuddy uses cutting-edge AI to generate personalized vocabulary words and adaptive quizzes tailored to your progress.
-            </p>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
-              <Button asChild className="h-16 px-10 rounded-2xl text-xl font-bold brand-gradient text-white shadow-xl w-full sm:w-auto">
-                <Link href="/login">Start Learning Free</Link>
-              </Button>
+            <div className="space-y-2">
+              <div className="relative">
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Input
+                  type="password"
+                  placeholder="Password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  className="h-12 rounded-xl pl-10"
+                />
+              </div>
+            </div>
+            <Button className="w-full h-12 rounded-xl font-bold brand-gradient text-white" disabled={loading}>
+              {loading ? <Loader2 className="animate-spin" /> : isLogin ? "Sign In" : "Create Account"}
+            </Button>
+          </form>
+
+          <div className="relative">
+            <div className="absolute inset-0 flex items-center">
+              <span className="w-full border-t" />
+            </div>
+            <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-white px-2 text-muted-foreground font-bold">Or continue with</span>
             </div>
           </div>
-        </section>
 
-        {/* Features Row */}
-        <section className="bg-muted/30 py-20 px-6">
-          <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="bg-white p-8 rounded-3xl shadow-sm border border-border space-y-4">
-              <div className="w-14 h-14 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center">
-                <Sparkles className="w-8 h-8" />
-              </div>
-              <h3 className="text-2xl font-bold">Daily AI Missions</h3>
-              <p className="text-muted-foreground leading-relaxed">
-                Receive 5 fresh vocabulary words every morning, hand-picked by our AI to match your current level.
-              </p>
-            </div>
-            <div className="bg-white p-8 rounded-3xl shadow-sm border border-border space-y-4">
-              <div className="w-14 h-14 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center">
-                <Trophy className="w-8 h-8" />
-              </div>
-              <h3 className="text-2xl font-bold">Adaptive Quizzing</h3>
-              <p className="text-muted-foreground leading-relaxed">
-                AI analyzes your weak spots and builds custom MCQ quizzes to help you master challenging words.
-              </p>
-            </div>
-            <div className="bg-white p-8 rounded-3xl shadow-sm border border-border space-y-4">
-              <div className="w-14 h-14 rounded-2xl bg-green-100 text-green-600 flex items-center justify-center">
-                <Globe className="w-8 h-8" />
-              </div>
-              <h3 className="text-2xl font-bold">Multi-Language</h3>
-              <p className="text-muted-foreground leading-relaxed">
-                Get instant translations in French, German, and Spanish for every word you learn.
-              </p>
-            </div>
-          </div>
-        </section>
-      </main>
-
-      <footer className="bg-white py-10 px-6 border-t border-border text-center">
-        <p className="text-muted-foreground font-medium">© 2024 VocaBuddy AI. Built for modern learners.</p>
-      </footer>
+          <Button variant="outline" className="w-full h-12 rounded-xl font-bold" onClick={handleGoogleAuth} disabled={loading}>
+            <Chrome className="mr-2 h-4 w-4" /> Google
+          </Button>
+        </CardContent>
+        <CardFooter className="p-8 pt-0 flex justify-center">
+          <button
+            onClick={() => setIsLogin(!isLogin)}
+            className="text-sm font-bold text-primary hover:underline"
+          >
+            {isLogin ? "Don't have an account? Sign up" : "Already have an account? Sign in"}
+          </button>
+        </CardFooter>
+      </Card>
     </div>
   );
 }

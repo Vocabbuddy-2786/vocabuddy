@@ -1,0 +1,170 @@
+
+"use client"
+
+import { useState, useEffect } from "react";
+import { Flame, Star, Zap, Info, Trophy } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { generateDailyVocab, type GenerateDailyVocabOutput } from "@/ai/flows/generate-daily-vocab";
+import { WordCard } from "@/components/word-card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { toast } from "@/hooks/use-toast";
+import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
+import { doc, setDoc, collection } from "firebase/firestore";
+import Link from "next/link";
+
+export default function DashboardPage() {
+  const { user } = useUser();
+  const db = useFirestore();
+  const [dailyWords, setDailyWords] = useState<GenerateDailyVocabOutput | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  // Fetch real user profile
+  const userProfileRef = useMemoFirebase(() => user ? doc(db, "users", user.uid) : null, [db, user]);
+  const { data: profile } = useDoc(userProfileRef);
+
+  // Fetch user's saved words to check progress for today
+  const userWordsRef = useMemoFirebase(() => user ? collection(db, "users", user.uid, "userWords") : null, [db, user]);
+  const { data: userWords } = useCollection(userWordsRef);
+
+  useEffect(() => {
+    async function loadWords() {
+      try {
+        const words = await generateDailyVocab({});
+        setDailyWords(words);
+      } catch (error) {
+        console.error("Failed to fetch daily words", error);
+        toast({
+          title: "Network Error",
+          description: "Could not fetch today's mission. Please try again later.",
+          variant: "destructive",
+        });
+      } finally {
+        setLoading(false);
+      }
+    }
+    loadWords();
+  }, []);
+
+  const handleSaveWord = (wordData: any) => {
+    if (!user) return;
+    
+    const wordId = wordData.word.toLowerCase();
+    const saveRef = doc(db, "users", user.uid, "userWords", wordId);
+    
+    setDoc(saveRef, {
+      id: wordId,
+      userId: user.uid,
+      wordData: wordData,
+      learnedAt: new Date().toISOString(),
+      masteryLevel: 0,
+      correctAttempts: 0,
+      incorrectAttempts: 0,
+      lastReviewedAt: null,
+    }, { merge: true });
+
+    toast({
+      title: "Word Added!",
+      description: `${wordData.word} is now in your collection.`,
+    });
+  };
+
+  // Calculate today's progress based on words learned today
+  const today = new Date().toDateString();
+  const learnedToday = userWords?.filter(w => new Date(w.learnedAt).toDateString() === today).length || 0;
+  const progress = Math.min((learnedToday / 5) * 100, 100);
+
+  return (
+    <div className="space-y-8">
+      {/* Header / Mission Section */}
+      <section className="space-y-4">
+        <div className="flex items-center justify-between">
+          <h1 className="text-3xl font-bold tracking-tight text-foreground">
+            Welcome back, {profile?.name || "Learner"}!
+          </h1>
+          <div className="flex space-x-2">
+            <div className="flex items-center space-x-1 bg-orange-500/10 text-orange-600 px-3 py-1.5 rounded-full font-bold">
+              <Flame className="w-4 h-4" />
+              <span>{profile?.streak || 0}</span>
+            </div>
+            <div className="flex items-center space-x-1 bg-yellow-500/10 text-yellow-600 px-3 py-1.5 rounded-full font-bold">
+              <Star className="w-4 h-4" />
+              <span>{profile?.points || 0}</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="p-6 rounded-3xl bg-white shadow-sm border border-border relative overflow-hidden">
+          <div className="relative z-10 space-y-4">
+            <div className="flex items-center space-x-2 text-primary font-bold">
+              <Zap className="w-5 h-5 fill-current" />
+              <span className="uppercase tracking-widest text-xs">Today's Mission</span>
+            </div>
+            <h2 className="text-2xl font-bold">Learn 5 Fresh Words</h2>
+            <div className="space-y-2">
+              <div className="flex justify-between text-sm font-medium">
+                <span>Mission Progress</span>
+                <span>{learnedToday}/5 Words</span>
+              </div>
+              <Progress value={progress} className="h-3 rounded-full bg-muted" />
+            </div>
+          </div>
+          <div className="absolute top-0 right-0 w-32 h-32 brand-gradient opacity-10 rounded-full -mr-16 -mt-16" />
+        </div>
+      </section>
+
+      {/* Daily Words Section */}
+      <section className="space-y-6">
+        <div className="flex items-center justify-between">
+          <h3 className="text-xl font-bold">Daily Vocabulary</h3>
+          <p className="text-sm text-muted-foreground">Generated by AI just for you</p>
+        </div>
+
+        <div className="space-y-6">
+          {loading ? (
+            Array(3).fill(0).map((_, i) => (
+              <div key={i} className="space-y-4">
+                <Skeleton className="h-[200px] w-full rounded-3xl" />
+                <Skeleton className="h-24 w-full rounded-3xl" />
+              </div>
+            ))
+          ) : dailyWords ? (
+            dailyWords.map((wordData, i) => {
+              const isAlreadySaved = userWords?.some(w => w.id === wordData.word.toLowerCase());
+              return (
+                <WordCard 
+                  key={i} 
+                  wordData={wordData} 
+                  isSaved={isAlreadySaved}
+                  onSave={() => handleSaveWord(wordData)}
+                />
+              )
+            })
+          ) : (
+             <Alert>
+               <Info className="h-4 w-4" />
+               <AlertTitle>Wait a second</AlertTitle>
+               <AlertDescription>
+                 We couldn't generate words right now. Check your internet or try refreshing.
+               </AlertDescription>
+             </Alert>
+          )}
+        </div>
+      </section>
+
+      {progress === 100 && (
+        <section className="text-center py-12 px-6 rounded-3xl brand-gradient text-white space-y-4 animate-in fade-in zoom-in duration-500 shadow-xl">
+          <div className="mx-auto w-16 h-16 rounded-full bg-white/20 flex items-center justify-center">
+            <Trophy className="w-8 h-8" />
+          </div>
+          <h2 className="text-2xl font-bold">Mission Accomplished!</h2>
+          <p className="opacity-90">You've learned your 5 words for today. Ready for a quiz?</p>
+          <Button variant="secondary" className="rounded-full px-8 py-6 h-auto text-lg font-bold" asChild>
+            <Link href="/quiz">Start Adaptive Quiz</Link>
+          </Button>
+        </section>
+      )}
+    </div>
+  );
+}
