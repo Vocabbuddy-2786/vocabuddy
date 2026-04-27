@@ -1,6 +1,7 @@
+
 "use client"
 
-import { Volume2, Plus, Check } from "lucide-react";
+import { Volume2, Plus, Check, Globe } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -24,9 +25,10 @@ interface WordCardProps {
   };
   isSaved?: boolean;
   onSave?: () => void;
+  targetLanguage?: string;
 }
 
-export function WordCard({ wordData, isSaved = false, onSave }: WordCardProps) {
+export function WordCard({ wordData, isSaved = false, onSave, targetLanguage }: WordCardProps) {
   const [saved, setSaved] = useState(isSaved);
 
   const handleSave = () => {
@@ -34,8 +36,15 @@ export function WordCard({ wordData, isSaved = false, onSave }: WordCardProps) {
     if (onSave) onSave();
   };
 
+  const getTargetTranslation = () => {
+    if (!targetLanguage || targetLanguage === "none") return null;
+    return wordData.translations[targetLanguage as keyof typeof wordData.translations];
+  };
+
+  const targetTranslation = getTargetTranslation();
+
   return (
-    <Card className="overflow-hidden border-none shadow-md hover:shadow-lg transition-all duration-300">
+    <Card className="overflow-hidden border-none shadow-md hover:shadow-lg transition-all duration-300 group">
       <CardContent className="p-0">
         <div className="p-6 brand-gradient text-white flex justify-between items-start">
           <div className="space-y-1">
@@ -50,7 +59,18 @@ export function WordCard({ wordData, isSaved = false, onSave }: WordCardProps) {
                 <Volume2 className="h-4 w-4" />
               </Button>
             </div>
-            <p className="text-white/80 font-mono text-sm">{wordData.pronunciation}</p>
+            <div className="flex items-center space-x-2">
+              <p className="text-white/80 font-mono text-sm">{wordData.pronunciation}</p>
+              {targetTranslation && (
+                <>
+                  <span className="text-white/40">•</span>
+                  <div className="flex items-center space-x-1 text-white/90 font-bold bg-white/10 px-2 py-0.5 rounded-md text-xs">
+                    <Globe className="w-3 h-3" />
+                    <span>{targetTranslation}</span>
+                  </div>
+                </>
+              )}
+            </div>
           </div>
           <Button 
             variant="secondary" 
@@ -78,17 +98,26 @@ export function WordCard({ wordData, isSaved = false, onSave }: WordCardProps) {
           </div>
 
           <div className="grid grid-cols-3 gap-2 py-2">
-             <div className="text-center p-2 rounded-xl bg-muted/50">
+             <div className={cn(
+               "text-center p-2 rounded-xl transition-all",
+               targetLanguage === "french" ? "bg-primary/10 border-2 border-primary/20 scale-105" : "bg-muted/50"
+             )}>
                 <p className="text-[10px] text-muted-foreground uppercase font-bold">FR</p>
-                <p className="text-sm font-semibold">{wordData.translations.french}</p>
+                <p className={cn("text-sm font-semibold", targetLanguage === "french" && "text-primary")}>{wordData.translations.french}</p>
              </div>
-             <div className="text-center p-2 rounded-xl bg-muted/50">
+             <div className={cn(
+               "text-center p-2 rounded-xl transition-all",
+               targetLanguage === "german" ? "bg-primary/10 border-2 border-primary/20 scale-105" : "bg-muted/50"
+             )}>
                 <p className="text-[10px] text-muted-foreground uppercase font-bold">DE</p>
-                <p className="text-sm font-semibold">{wordData.translations.german}</p>
+                <p className={cn("text-sm font-semibold", targetLanguage === "german" && "text-primary")}>{wordData.translations.german}</p>
              </div>
-             <div className="text-center p-2 rounded-xl bg-muted/50">
+             <div className={cn(
+               "text-center p-2 rounded-xl transition-all",
+               targetLanguage === "spanish" ? "bg-primary/10 border-2 border-primary/20 scale-105" : "bg-muted/50"
+             )}>
                 <p className="text-[10px] text-muted-foreground uppercase font-bold">ES</p>
-                <p className="text-sm font-semibold">{wordData.translations.spanish}</p>
+                <p className={cn("text-sm font-semibold", targetLanguage === "spanish" && "text-primary")}>{wordData.translations.spanish}</p>
              </div>
           </div>
 

@@ -2,7 +2,7 @@
 "use client"
 
 import { useState, useEffect } from "react";
-import { Flame, Star, Zap, Info, Trophy } from "lucide-react";
+import { Flame, Star, Zap, Info, Trophy, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { WordCard } from "@/components/word-card";
@@ -10,7 +10,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { toast } from "@/hooks/use-toast";
 import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
-import { doc, setDoc, collection } from "firebase/firestore";
+import { doc, setDoc, collection, updateDoc } from "firebase/firestore";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import Link from "next/link";
 import vocabularyData from "@/lib/vocabulary-data.json";
 
@@ -67,6 +68,19 @@ export default function DashboardPage() {
     });
   };
 
+  const handleLanguageChange = (value: string) => {
+    if (!user) return;
+    const userRef = doc(db, "users", user.uid);
+    updateDoc(userRef, {
+      targetLanguage: value,
+      updatedAt: new Date().toISOString()
+    });
+    toast({
+      title: "Language Updated",
+      description: `Target language set to ${value === "none" ? "English Only" : value}.`,
+    });
+  };
+
   // Calculate today's progress based on words learned today
   const todayString = new Date().toDateString();
   const learnedToday = userWords?.filter(w => new Date(w.learnedAt).toDateString() === todayString).length || 0;
@@ -76,11 +90,25 @@ export default function DashboardPage() {
     <div className="space-y-8">
       {/* Header / Mission Section */}
       <section className="space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <h1 className="text-3xl font-bold tracking-tight text-foreground">
-            Welcome back, {profile?.name || "Learner"}!
+            Hi, {profile?.name || "Learner"}!
           </h1>
-          <div className="flex space-x-2">
+          <div className="flex items-center space-x-3">
+            <div className="flex items-center space-x-2 bg-white/50 border border-border px-3 py-1.5 rounded-full shadow-sm">
+              <Globe className="w-4 h-4 text-primary" />
+              <Select defaultValue={profile?.targetLanguage || "none"} onValueChange={handleLanguageChange}>
+                <SelectTrigger className="border-none bg-transparent h-auto p-0 focus:ring-0 text-xs font-bold uppercase tracking-wider">
+                  <SelectValue placeholder="Language" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">English Only</SelectItem>
+                  <SelectItem value="french">French</SelectItem>
+                  <SelectItem value="german">German</SelectItem>
+                  <SelectItem value="spanish">Spanish</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
             <div className="flex items-center space-x-1 bg-orange-500/10 text-orange-600 px-3 py-1.5 rounded-full font-bold">
               <Flame className="w-4 h-4" />
               <span>{profile?.streak || 0}</span>
@@ -135,6 +163,7 @@ export default function DashboardPage() {
                   wordData={wordData} 
                   isSaved={isAlreadySaved}
                   onSave={() => handleSaveWord(wordData)}
+                  targetLanguage={profile?.targetLanguage}
                 />
               )
             })

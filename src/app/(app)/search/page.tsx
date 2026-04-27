@@ -2,14 +2,15 @@
 "use client"
 
 import { useState } from "react";
-import { Search as SearchIcon, Info } from "lucide-react";
+import { Search as SearchIcon, Info, Globe } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { WordCard } from "@/components/word-card";
 import { toast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
-import { doc, setDoc, collection } from "firebase/firestore";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from "@/firebase";
+import { doc, setDoc, collection, updateDoc } from "firebase/firestore";
 import vocabularyData from "@/lib/vocabulary-data.json";
 
 export default function SearchPage() {
@@ -17,6 +18,10 @@ export default function SearchPage() {
   const db = useFirestore();
   const [query, setQuery] = useState("");
   const [result, setResult] = useState<any | null>(null);
+
+  // Get profile for language preference
+  const userProfileRef = useMemoFirebase(() => user ? doc(db, "users", user.uid) : null, [db, user]);
+  const { data: profile } = useDoc(userProfileRef);
 
   // Check if result is already in collection
   const userWordsRef = useMemoFirebase(() => user ? collection(db, "users", user.uid, "userWords") : null, [db, user]);
@@ -64,13 +69,39 @@ export default function SearchPage() {
     });
   };
 
+  const handleLanguageChange = (value: string) => {
+    if (!user) return;
+    const userRef = doc(db, "users", user.uid);
+    updateDoc(userRef, {
+      targetLanguage: value,
+      updatedAt: new Date().toISOString()
+    });
+  };
+
   const isAlreadySaved = result ? userWords?.some(w => w.id === result.word.toLowerCase()) : false;
 
   return (
     <div className="space-y-8 pb-20">
-      <header className="space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight">Explore the Library</h1>
-        <p className="text-muted-foreground">Search our curated list of linguistic gems.</p>
+      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <h1 className="text-3xl font-bold tracking-tight">Explore the Library</h1>
+          <p className="text-muted-foreground">Search our curated list of linguistic gems.</p>
+        </div>
+        
+        <div className="flex items-center space-x-2 bg-white/50 border border-border px-3 py-1.5 rounded-full shadow-sm self-start sm:self-center">
+          <Globe className="w-4 h-4 text-primary" />
+          <Select defaultValue={profile?.targetLanguage || "none"} onValueChange={handleLanguageChange}>
+            <SelectTrigger className="border-none bg-transparent h-auto p-0 focus:ring-0 text-xs font-bold uppercase tracking-wider min-w-[100px]">
+              <SelectValue placeholder="Language" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">English Only</SelectItem>
+              <SelectItem value="french">French</SelectItem>
+              <SelectItem value="german">German</SelectItem>
+              <SelectItem value="spanish">Spanish</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </header>
 
       <form onSubmit={handleSearch} className="flex space-x-2">
@@ -95,6 +126,7 @@ export default function SearchPage() {
               wordData={result} 
               isSaved={isAlreadySaved}
               onSave={handleSaveWord}
+              targetLanguage={profile?.targetLanguage}
             />
           </div>
         )}

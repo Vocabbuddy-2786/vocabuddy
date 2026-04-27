@@ -37,6 +37,11 @@
           "type": "string",
           "description": "The user's current learning level (e.g., Beginner, Intermediate, Advanced)."
         },
+        "targetLanguage": {
+          "type": "string",
+          "description": "The language the user wants to see translations in (e.g., french, german, spanish).",
+          "enum": ["none", "french", "german", "spanish"]
+        },
         "createdAt": {
           "type": "string",
           "description": "Timestamp when the user account was created.",
