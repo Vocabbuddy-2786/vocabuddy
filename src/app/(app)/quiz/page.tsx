@@ -2,7 +2,6 @@
 "use client"
 
 import { useState, useEffect } from "react";
-import { generateAdaptiveQuiz, type GenerateAdaptiveQuizOutput } from "@/ai/flows/generate-adaptive-quiz";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Loader2, CheckCircle2, XCircle, ChevronRight, Trophy, RotateCcw, BookOpen } from "lucide-react";
@@ -11,11 +10,19 @@ import { toast } from "@/hooks/use-toast";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, doc, setDoc, updateDoc, increment } from "firebase/firestore";
 import Link from "next/link";
+import vocabularyData from "@/lib/vocabulary-data.json";
+
+interface QuizQuestion {
+  word: string;
+  questionText: string;
+  options: string[];
+  correctAnswer: string;
+}
 
 export default function QuizPage() {
   const { user } = useUser();
   const db = useFirestore();
-  const [quiz, setQuiz] = useState<GenerateAdaptiveQuizOutput | null>(null);
+  const [questions, setQuestions] = useState<QuizQuestion[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
@@ -29,11 +36,11 @@ export default function QuizPage() {
 
   useEffect(() => {
     if (!isWordsLoading && userWords) {
-      loadQuiz();
+      generateQuizLocally();
     }
   }, [isWordsLoading, userWords]);
 
-  const loadQuiz = async () => {
+  const generateQuizLocally = () => {
     if (!userWords || userWords.length < 3) {
       setLoading(false);
       return;
@@ -43,37 +50,39 @@ export default function QuizPage() {
     setFinished(false);
     setCurrentIdx(0);
     setScore(0);
-    try {
-      // Map Firestore word entries to the format expected by the AI flow
-      const learnedWordsData = userWords.map(w => ({
-        word: w.wordData.word,
-        meaning: w.wordData.meaning,
-        example: w.wordData.example,
-        pronunciation: w.wordData.pronunciation,
-        translations: w.wordData.translations,
-        difficulty: w.wordData.difficulty,
-        category: w.wordData.category,
-      }));
 
-      const data = await generateAdaptiveQuiz({
-        learnedWords: learnedWordsData,
-        weakWords: userWords.filter(w => w.masteryLevel < 2).map(w => w.id),
-        numQuestions: 5
-      });
-      setQuiz(data);
-    } catch (error) {
-      console.error(error);
-      toast({ title: "Quiz Failed", description: "Could not generate quiz. Try again later.", variant: "destructive" });
-    } finally {
-      setLoading(false);
-    }
+    // Pick 5 words from user's learned words
+    const selected = [...userWords].sort(() => 0.5 - Math.random()).slice(0, 5);
+    
+    const generated: QuizQuestion[] = selected.map(uw => {
+      const correctWordData = uw.wordData;
+      
+      // Get 3 distractors from the rest of the library
+      const distractors = vocabularyData.words
+        .filter(w => w.word !== correctWordData.word)
+        .sort(() => 0.5 - Math.random())
+        .slice(0, 3)
+        .map(w => w.meaning);
+
+      const options = [correctWordData.meaning, ...distractors].sort(() => 0.5 - Math.random());
+
+      return {
+        word: correctWordData.word,
+        questionText: `What is the meaning of "${correctWordData.word}"?`,
+        correctAnswer: correctWordData.meaning,
+        options: options
+      };
+    });
+
+    setQuestions(generated);
+    setLoading(false);
   };
 
   const handleOptionClick = (option: string) => {
-    if (selectedOption !== null || !quiz || !user) return;
+    if (selectedOption !== null || !user) return;
     
     setSelectedOption(option);
-    const q = quiz.questions[currentIdx];
+    const q = questions[currentIdx];
     const correct = option === q.correctAnswer;
     setIsCorrect(correct);
     
@@ -93,9 +102,9 @@ export default function QuizPage() {
   };
 
   const handleNext = async () => {
-    if (!quiz || !user) return;
+    if (!user) return;
 
-    if (currentIdx < quiz.questions.length - 1) {
+    if (currentIdx < questions.length - 1) {
       setCurrentIdx(i => i + 1);
       setSelectedOption(null);
       setIsCorrect(null);
@@ -108,7 +117,7 @@ export default function QuizPage() {
         id: quizRef.id,
         userId: user.uid,
         score: score,
-        totalQuestions: quiz.questions.length,
+        totalQuestions: questions.length,
         quizDate: new Date().toISOString(),
       });
 
@@ -134,7 +143,7 @@ export default function QuizPage() {
            <Loader2 className="h-16 w-16 text-primary animate-spin" />
            <BookOpen className="h-8 w-8 text-primary absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
         </div>
-        <p className="text-xl font-bold animate-pulse">Building your adaptive quiz...</p>
+        <p className="text-xl font-bold animate-pulse">Setting up your quiz...</p>
       </div>
     );
   }
@@ -150,14 +159,14 @@ export default function QuizPage() {
           <p className="text-muted-foreground max-w-sm">You need to learn at least 3 words to generate an adaptive quiz. Head back to the dashboard to find more!</p>
         </div>
         <Button className="rounded-full px-8 h-12 font-bold brand-gradient text-white" asChild>
-          <Link href="/">Explore Dashboard</Link>
+          <Link href="/dashboard">Explore Dashboard</Link>
         </Button>
       </div>
     );
   }
 
   if (finished) {
-    const percentage = quiz ? (score / quiz.questions.length) * 100 : 0;
+    const percentage = (score / questions.length) * 100;
     return (
       <div className="max-w-md mx-auto space-y-8 animate-in zoom-in duration-300">
         <div className="text-center space-y-4 pt-10">
@@ -165,7 +174,7 @@ export default function QuizPage() {
             <Trophy className="w-12 h-12" />
           </div>
           <h1 className="text-4xl font-extrabold text-foreground">Quiz Complete!</h1>
-          <p className="text-xl text-muted-foreground">You scored {score} out of {quiz?.questions.length}</p>
+          <p className="text-xl text-muted-foreground">You scored {score} out of {questions.length}</p>
         </div>
 
         <div className="bg-white p-8 rounded-3xl shadow-sm border border-border space-y-6">
@@ -190,28 +199,28 @@ export default function QuizPage() {
         </div>
 
         <div className="flex flex-col space-y-3">
-          <Button onClick={loadQuiz} className="h-14 rounded-2xl brand-gradient text-white font-bold text-lg shadow-lg">
+          <Button onClick={generateQuizLocally} className="h-14 rounded-2xl brand-gradient text-white font-bold text-lg shadow-lg">
             <RotateCcw className="mr-2 h-5 w-5" /> Retake Quiz
           </Button>
           <Button variant="outline" className="h-14 rounded-2xl font-bold text-lg" asChild>
-            <Link href="/">Back to Home</Link>
+            <Link href="/dashboard">Back to Home</Link>
           </Button>
         </div>
       </div>
     );
   }
 
-  const q = quiz?.questions[currentIdx];
+  const q = questions[currentIdx];
   if (!q) return null;
 
   return (
     <div className="max-w-2xl mx-auto space-y-8 pb-20">
       <div className="space-y-4">
         <div className="flex justify-between items-center text-sm font-bold text-muted-foreground uppercase tracking-widest">
-          <span>Question {currentIdx + 1} of {quiz.questions.length}</span>
+          <span>Question {currentIdx + 1} of {questions.length}</span>
           <span>{score} Score</span>
         </div>
-        <Progress value={((currentIdx + 1) / quiz.questions.length) * 100} className="h-2" />
+        <Progress value={((currentIdx + 1) / questions.length) * 100} className="h-2" />
       </div>
 
       <div className="space-y-6">
@@ -248,7 +257,7 @@ export default function QuizPage() {
       {selectedOption !== null && (
         <div className="animate-in slide-in-from-bottom-4 duration-300">
           <Button onClick={handleNext} className="w-full h-16 rounded-2xl text-xl font-bold brand-gradient text-white shadow-xl">
-            {currentIdx === quiz.questions.length - 1 ? "Finish Quiz" : "Continue"} <ChevronRight className="ml-2 h-6 w-6" />
+            {currentIdx === questions.length - 1 ? "Finish Quiz" : "Continue"} <ChevronRight className="ml-2 h-6 w-6" />
           </Button>
         </div>
       )}

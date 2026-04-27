@@ -1,0 +1,265 @@
+
+{
+  "words": [
+    {
+      "word": "Ephemeral",
+      "meaning": "Lasting for a very short time.",
+      "example": "The beauty of the sunset was ephemeral, lasting only a few minutes.",
+      "pronunciation": "/əˈfem(ə)rəl/",
+      "translations": {
+        "french": "Éphémère",
+        "german": "Flüchtig",
+        "spanish": "Efímero"
+      },
+      "difficulty": "Advanced",
+      "category": "Academic"
+    },
+    {
+      "word": "Resilient",
+      "meaning": "Able to withstand or recover quickly from difficult conditions.",
+      "example": "She is a resilient person who doesn't let failure stop her.",
+      "pronunciation": "/rəˈzilyənt/",
+      "translations": {
+        "french": "Résilient",
+        "german": "Belastbar",
+        "spanish": "Resiliente"
+      },
+      "difficulty": "Intermediate",
+      "category": "Everyday English"
+    },
+    {
+      "word": "Obscure",
+      "meaning": "Not discovered or known about; uncertain.",
+      "example": "The origins of the ritual are obscure and lost to time.",
+      "pronunciation": "/əbˈskyo͝or/",
+      "translations": {
+        "french": "Obscur",
+        "german": "Unbekannt",
+        "spanish": "Oscuro"
+      },
+      "difficulty": "Intermediate",
+      "category": "Academic"
+    },
+    {
+      "word": "Diligent",
+      "meaning": "Having or showing care and conscientiousness in one's work or duties.",
+      "example": "He was a diligent student who always finished his homework on time.",
+      "pronunciation": "/ˈdilijənt/",
+      "translations": {
+        "french": "Diligent",
+        "german": "Fleißig",
+        "spanish": "Diligente"
+      },
+      "difficulty": "Beginner",
+      "category": "Business"
+    },
+    {
+      "word": "Vibrant",
+      "meaning": "Full of energy and enthusiasm; bright and striking.",
+      "example": "The city has a vibrant nightlife with many clubs and bars.",
+      "pronunciation": "/ˈvībrənt/",
+      "translations": {
+        "french": "Vibrant",
+        "german": "Lebhaft",
+        "spanish": "Vibrante"
+      },
+      "difficulty": "Beginner",
+      "category": "Everyday English"
+    },
+    {
+      "word": "Innovation",
+      "meaning": "The action or process of innovating; a new method, idea, or product.",
+      "example": "Technological innovation has changed the way we communicate.",
+      "pronunciation": "/ˌinəˈvāSH(ə)n/",
+      "translations": {
+        "french": "Innovation",
+        "german": "Innovation",
+        "spanish": "Innovación"
+      },
+      "difficulty": "Intermediate",
+      "category": "Tech"
+    },
+    {
+      "word": "Eloquent",
+      "meaning": "Fluent or persuasive in speaking or writing.",
+      "example": "She gave an eloquent speech that moved the entire audience.",
+      "pronunciation": "/ˈeləkwənt/",
+      "translations": {
+        "french": "Éloquent",
+        "german": "Beredt",
+        "spanish": "Elocuente"
+      },
+      "difficulty": "Advanced",
+      "category": "Academic"
+    },
+    {
+      "word": "Pragmatic",
+      "meaning": "Dealing with things sensibly and realistically in a way that is based on practical considerations.",
+      "example": "A pragmatic approach to management is often the most effective.",
+      "pronunciation": "/praɡˈmadik/",
+      "translations": {
+        "french": "Pragmatique",
+        "german": "Pragmatisch",
+        "spanish": "Pragmático"
+      },
+      "difficulty": "Intermediate",
+      "category": "Business"
+    },
+    {
+      "word": "Serenity",
+      "meaning": "The state of being calm, peaceful, and untroubled.",
+      "example": "The garden was a place of total serenity and peace.",
+      "pronunciation": "/səˈrenədē/",
+      "translations": {
+        "french": "Sérénité",
+        "german": "Gelassenheit",
+        "spanish": "Serenidad"
+      },
+      "difficulty": "Intermediate",
+      "category": "Nature"
+    },
+    {
+      "word": "Meticulous",
+      "meaning": "Showing great attention to detail; very careful and precise.",
+      "example": "The architect was meticulous in his planning of the building.",
+      "pronunciation": "/məˈtikyələs/",
+      "translations": {
+        "french": "Méticuleux",
+        "german": "Akribisch",
+        "spanish": "Meticuloso"
+      },
+      "difficulty": "Advanced",
+      "category": "Business"
+    },
+    {
+      "word": "Curiosity",
+      "meaning": "A strong desire to know or learn something.",
+      "example": "Children are full of curiosity about the world around them.",
+      "pronunciation": "/ˌkyo͝orēˈäsədē/",
+      "translations": {
+        "french": "Curiosité",
+        "german": "Neugier",
+        "spanish": "Curiosidad"
+      },
+      "difficulty": "Beginner",
+      "category": "Everyday English"
+    },
+    {
+      "word": "Algorithm",
+      "meaning": "A process or set of rules to be followed in calculations or other problem-solving operations.",
+      "example": "The social media algorithm shows you content based on your interests.",
+      "pronunciation": "/ˈalɡəˌriTHəm/",
+      "translations": {
+        "french": "Algorithme",
+        "german": "Algorithmus",
+        "spanish": "Algoritmo"
+      },
+      "difficulty": "Intermediate",
+      "category": "Tech"
+    },
+    {
+      "word": "Solitude",
+      "meaning": "The state or situation of being alone.",
+      "example": "She enjoyed the solitude of her long walks in the woods.",
+      "pronunciation": "/ˈsäləˌt(y)o͞od/",
+      "translations": {
+        "french": "Solitude",
+        "german": "Einsamkeit",
+        "spanish": "Soledad"
+      },
+      "difficulty": "Intermediate",
+      "category": "Nature"
+    },
+    {
+      "word": "Abundant",
+      "meaning": "Existing or available in large quantities; plentiful.",
+      "example": "The region has abundant natural resources like water and timber.",
+      "pronunciation": "/əˈbəndənt/",
+      "translations": {
+        "french": "Abondant",
+        "german": "Reichlich",
+        "spanish": "Abundante"
+      },
+      "difficulty": "Beginner",
+      "category": "Nature"
+    },
+    {
+      "word": "Paradox",
+      "meaning": "A seemingly absurd or self-contradictory statement or proposition that when investigated or explained may prove to be well founded or true.",
+      "example": "It is a paradox that the more you learn, the more you realize you don't know.",
+      "pronunciation": "/ˈperəˌdäks/",
+      "translations": {
+        "french": "Paradoxe",
+        "german": "Paradoxon",
+        "spanish": "Paradoja"
+      },
+      "difficulty": "Advanced",
+      "category": "Academic"
+    },
+    {
+      "word": "Journey",
+      "meaning": "An act of traveling from one place to another.",
+      "example": "They began their journey across the mountains at dawn.",
+      "pronunciation": "/ˈjərnē/",
+      "translations": {
+        "french": "Voyage",
+        "german": "Reise",
+        "spanish": "Viaje"
+      },
+      "difficulty": "Beginner",
+      "category": "Travel"
+    },
+    {
+      "word": "Authentic",
+      "meaning": "Of undisputed origin; genuine.",
+      "example": "We enjoyed a meal at an authentic Italian restaurant.",
+      "pronunciation": "/ôˈTHentik/",
+      "translations": {
+        "french": "Authentique",
+        "german": "Authentisch",
+        "spanish": "Auténtico"
+      },
+      "difficulty": "Intermediate",
+      "category": "Art"
+    },
+    {
+      "word": "Nostalgia",
+      "meaning": "A sentimental longing or wistful affection for the past.",
+      "example": "The old photographs filled him with a sense of nostalgia.",
+      "pronunciation": "/näˈstaljə/",
+      "translations": {
+        "french": "Nostalgie",
+        "german": "Nostalgie",
+        "spanish": "Nostalgia"
+      },
+      "difficulty": "Intermediate",
+      "category": "Everyday English"
+    },
+    {
+      "word": "Cooperation",
+      "meaning": "The process of working together to the same end.",
+      "example": "This project required close cooperation between many departments.",
+      "pronunciation": "/kōˌäpəˈrāSH(ə)n/",
+      "translations": {
+        "french": "Coopération",
+        "german": "Zusammenarbeit",
+        "spanish": "Cooperación"
+      },
+      "difficulty": "Beginner",
+      "category": "Business"
+    },
+    {
+      "word": "Metaphor",
+      "meaning": "A figure of speech in which a word or phrase is applied to an object or action to which it is not literally applicable.",
+      "example": "The curtain of night fell upon us is a famous metaphor.",
+      "pronunciation": "/ˈmedəˌfôr/",
+      "translations": {
+        "french": "Métaphore",
+        "german": "Metapher",
+        "spanish": "Metáfora"
+      },
+      "difficulty": "Intermediate",
+      "category": "Art"
+    }
+  ]
+}
