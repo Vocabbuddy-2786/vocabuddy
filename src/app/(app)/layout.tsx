@@ -4,7 +4,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useUser } from "@/firebase";
-import { NavBar, SidebarNav } from "@/components/nav-bar";
+import { NavBar } from "@/components/nav-bar";
 import { Loader2 } from "lucide-react";
 
 export default function AppLayout({
@@ -30,8 +30,7 @@ export default function AppLayout({
   }
 
   return (
-    <div className="min-h-screen bg-background pb-20 md:pb-0 md:pl-64">
-      <SidebarNav />
+    <div className="min-h-screen bg-background pb-24">
       <main className="max-w-4xl mx-auto p-4 sm:p-6 md:p-10">
         {children}
       </main>

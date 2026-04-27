@@ -3,7 +3,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { BookOpen, Mail, Lock, Loader2, Chrome } from "lucide-react";
+import { BookOpen, Mail, Lock, Loader2, Chrome, User as UserIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
@@ -118,12 +118,13 @@ export default function LoginPage() {
             {!isLogin && (
               <div className="space-y-2">
                 <div className="relative">
+                  <UserIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                   <Input
                     placeholder="Full Name"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     required
-                    className="h-12 rounded-xl pl-4"
+                    className="h-12 rounded-xl pl-10"
                   />
                 </div>
               </div>
