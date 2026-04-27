@@ -44,6 +44,7 @@ export default function LoginPage() {
         points: 0,
         streak: 0,
         level: "Beginner",
+        targetLanguage: "none",
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       };
