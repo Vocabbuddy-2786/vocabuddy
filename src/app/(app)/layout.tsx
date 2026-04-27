@@ -16,8 +16,9 @@ export default function AppLayout({
   const router = useRouter();
 
   useEffect(() => {
+    // If not loading and no user, send back to login
     if (!isUserLoading && !user) {
-      router.push("/");
+      router.replace("/");
     }
   }, [user, isUserLoading, router]);
 

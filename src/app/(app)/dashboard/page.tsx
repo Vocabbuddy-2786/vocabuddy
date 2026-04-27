@@ -28,6 +28,7 @@ export default function DashboardPage() {
   const { data: userWords } = useCollection(userWordsRef);
 
   useEffect(() => {
+    // Generate daily words based on current date
     const today = new Date();
     const daySeed = today.getFullYear() * 1000 + today.getMonth() * 100 + today.getDate();
     const fullVocab = getFullVocabulary();
@@ -85,12 +86,15 @@ export default function DashboardPage() {
   const progress = Math.min((learnedToday / 5) * 100, 100);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 animate-in fade-in duration-700">
       <section className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">
-            Hi, {profile?.name || "Learner"}!
-          </h1>
+          <div className="space-y-1">
+            <h1 className="text-3xl font-bold tracking-tight text-foreground">
+              Hi, {profile?.name || "Learner"}!
+            </h1>
+            <p className="text-muted-foreground font-medium">Ready for your linguistic workout?</p>
+          </div>
           <div className="flex items-center space-x-3">
             <div className="flex items-center space-x-2 bg-white/50 border border-border px-3 py-1.5 rounded-full shadow-sm">
               <Globe className="w-4 h-4 text-primary" />

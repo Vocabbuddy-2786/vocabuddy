@@ -1,4 +1,3 @@
-
 {
   "predefinedQuizzes": [
     {
@@ -16,6 +15,60 @@
           "questionText": "If someone is 'Diligent', they are...",
           "options": ["Careful and hard-working", "Lazy and tired", "Angry and loud", "Strong and tall"],
           "correctAnswer": "Careful and hard-working"
+        },
+        {
+          "word": "Kind",
+          "questionText": "A 'Kind' person is...",
+          "options": ["Caring and helpful", "Rude and mean", "Silent and shy", "Angry"],
+          "correctAnswer": "Caring and helpful"
+        },
+        {
+          "word": "Honest",
+          "questionText": "An 'Honest' person always...",
+          "options": ["Tells the truth", "Lies often", "Avoids people", "Gets angry"],
+          "correctAnswer": "Tells the truth"
+        },
+        {
+          "word": "Creative",
+          "questionText": "A 'Creative' person is...",
+          "options": ["Imaginative", "Lazy", "Strict", "Weak"],
+          "correctAnswer": "Imaginative"
+        }
+      ]
+    },
+    {
+      "id": "quiz_intermediate_1",
+      "title": "Skill Builder",
+      "questions": [
+        {
+          "word": "Efficient",
+          "questionText": "Being 'Efficient' means...",
+          "options": ["Working quickly and correctly", "Working slowly", "Making mistakes", "Ignoring tasks"],
+          "correctAnswer": "Working quickly and correctly"
+        },
+        {
+          "word": "Flexible",
+          "questionText": "'Flexible' people can...",
+          "options": ["Adapt to changes", "Refuse changes", "Stay rigid", "Avoid work"],
+          "correctAnswer": "Adapt to changes"
+        },
+        {
+          "word": "Organized",
+          "questionText": "An 'Organized' person is...",
+          "options": ["Neat and planned", "Messy", "Careless", "Lazy"],
+          "correctAnswer": "Neat and planned"
+        },
+        {
+          "word": "Motivated",
+          "questionText": "A 'Motivated' person is...",
+          "options": ["Driven to succeed", "Lazy", "Confused", "Fearful"],
+          "correctAnswer": "Driven to succeed"
+        },
+        {
+          "word": "Logical",
+          "questionText": "'Logical' thinking is based on...",
+          "options": ["Reason and facts", "Emotions", "Guessing", "Dreams"],
+          "correctAnswer": "Reason and facts"
         }
       ]
     },
@@ -34,6 +87,54 @@
           "questionText": "An 'Eloquent' speaker is...",
           "options": ["Fluent and persuasive", "Quiet and shy", "Difficult to understand", "Aggressive"],
           "correctAnswer": "Fluent and persuasive"
+        },
+        {
+          "word": "Meticulous",
+          "questionText": "A 'Meticulous' person is...",
+          "options": ["Very careful and precise", "Careless", "Lazy", "Quick but wrong"],
+          "correctAnswer": "Very careful and precise"
+        },
+        {
+          "word": "Pragmatic",
+          "questionText": "'Pragmatic' means...",
+          "options": ["Practical and realistic", "Dreamy", "Confused", "Emotional"],
+          "correctAnswer": "Practical and realistic"
+        },
+        {
+          "word": "Obscure",
+          "questionText": "'Obscure' means...",
+          "options": ["Not well known", "Very famous", "Easy", "Clear"],
+          "correctAnswer": "Not well known"
+        },
+        {
+          "word": "Resilient",
+          "questionText": "'Resilient' people...",
+          "options": ["Recover quickly", "Give up easily", "Cry often", "Avoid work"],
+          "correctAnswer": "Recover quickly"
+        },
+        {
+          "word": "Serenity",
+          "questionText": "'Serenity' refers to...",
+          "options": ["Calmness", "Chaos", "Noise", "Fear"],
+          "correctAnswer": "Calmness"
+        },
+        {
+          "word": "Insightful",
+          "questionText": "'Insightful' means...",
+          "options": ["Deep understanding", "Confusion", "Anger", "Fear"],
+          "correctAnswer": "Deep understanding"
+        },
+        {
+          "word": "Innovative",
+          "questionText": "'Innovative' means...",
+          "options": ["New ideas", "Old methods", "Lazy thinking", "Repeating"],
+          "correctAnswer": "New ideas"
+        },
+        {
+          "word": "Analytical",
+          "questionText": "'Analytical' thinking is...",
+          "options": ["Breaking down information", "Guessing", "Ignoring", "Avoiding"],
+          "correctAnswer": "Breaking down information"
         }
       ]
     }

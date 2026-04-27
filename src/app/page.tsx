@@ -27,7 +27,7 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (user && !isUserLoading) {
-      router.push("/dashboard");
+      router.replace("/dashboard");
     }
   }, [user, isUserLoading, router]);
 
@@ -49,8 +49,6 @@ export default function LoginPage() {
         updatedAt: new Date().toISOString(),
       };
       await setDoc(userRef, userData);
-      
-      // Also add to leaderboard
       await setDoc(doc(db, "leaderboard_entries", authUser.uid), userData);
     }
   };
@@ -104,7 +102,7 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-muted/30">
-      <Card className="w-full max-w-md border-none shadow-2xl rounded-3xl overflow-hidden">
+      <Card className="w-full max-w-md border-none shadow-2xl rounded-3xl overflow-hidden animate-in fade-in zoom-in duration-500">
         <CardHeader className="brand-gradient text-white text-center py-10">
           <div className="mx-auto w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center mb-4 backdrop-blur-sm">
             <BookOpen className="w-8 h-8" />
@@ -156,7 +154,7 @@ export default function LoginPage() {
                 />
               </div>
             </div>
-            <Button className="w-full h-12 rounded-xl font-bold brand-gradient text-white" disabled={loading}>
+            <Button className="w-full h-12 rounded-xl font-bold brand-gradient text-white shadow-lg" disabled={loading}>
               {loading ? <Loader2 className="animate-spin" /> : isLogin ? "Sign In" : "Create Account"}
             </Button>
           </form>
@@ -170,11 +168,11 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <Button variant="outline" className="w-full h-12 rounded-xl font-bold" onClick={handleGoogleAuth} disabled={loading}>
+          <Button variant="outline" className="w-full h-12 rounded-xl font-bold border-2" onClick={handleGoogleAuth} disabled={loading}>
             <Chrome className="mr-2 h-4 w-4" /> Google
           </Button>
         </CardContent>
-        <CardFooter className="p-8 pt-0 flex justify-center">
+        <CardFooter className="p-8 pt-0 flex justify-center border-t border-border mt-4 pt-4">
           <button
             onClick={() => setIsLogin(!isLogin)}
             className="text-sm font-bold text-primary hover:underline"
