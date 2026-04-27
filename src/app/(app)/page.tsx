@@ -1,7 +1,8 @@
+
 "use client"
 
 import { useState, useEffect } from "react";
-import { Flame, Star, Zap, Info } from "lucide-react";
+import { Flame, Star, Zap, Info, Trophy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { generateDailyVocab, type GenerateDailyVocabOutput } from "@/ai/flows/generate-daily-vocab";
@@ -9,11 +10,23 @@ import { WordCard } from "@/components/word-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { toast } from "@/hooks/use-toast";
+import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
+import { doc, setDoc, collection, serverTimestamp } from "firebase/firestore";
+import Link from "next/link";
 
 export default function DashboardPage() {
+  const { user } = useUser();
+  const db = useFirestore();
   const [dailyWords, setDailyWords] = useState<GenerateDailyVocabOutput | null>(null);
   const [loading, setLoading] = useState(true);
-  const [learnedCount, setLearnedCount] = useState(0);
+
+  // Fetch real user profile
+  const userProfileRef = useMemoFirebase(() => user ? doc(db, "users", user.uid) : null, [db, user]);
+  const { data: profile } = useDoc(userProfileRef);
+
+  // Fetch user's saved words to check progress for today
+  const userWordsRef = useMemoFirebase(() => user ? collection(db, "users", user.uid, "userWords") : null, [db, user]);
+  const { data: userWords } = useCollection(userWordsRef);
 
   useEffect(() => {
     async function loadWords() {
@@ -34,30 +47,50 @@ export default function DashboardPage() {
     loadWords();
   }, []);
 
-  const handleSaveWord = () => {
-    setLearnedCount(prev => Math.min(prev + 1, 5));
+  const handleSaveWord = (wordData: any) => {
+    if (!user) return;
+    
+    const wordId = wordData.word.toLowerCase();
+    const saveRef = doc(db, "users", user.uid, "userWords", wordId);
+    
+    setDoc(saveRef, {
+      id: wordId,
+      userId: user.uid,
+      wordData: wordData,
+      learnedAt: new Date().toISOString(),
+      masteryLevel: 0,
+      correctAttempts: 0,
+      incorrectAttempts: 0,
+      lastReviewedAt: null,
+    }, { merge: true });
+
     toast({
       title: "Word Added!",
-      description: "This word is now in your personal collection.",
+      description: `${wordData.word} is now in your collection.`,
     });
   };
 
-  const progress = (learnedCount / 5) * 100;
+  // Calculate today's progress based on words learned today
+  const today = new Date().toDateString();
+  const learnedToday = userWords?.filter(w => new Date(w.learnedAt).toDateString() === today).length || 0;
+  const progress = Math.min((learnedToday / 5) * 100, 100);
 
   return (
     <div className="space-y-8">
       {/* Header / Mission Section */}
       <section className="space-y-4">
         <div className="flex items-center justify-between">
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">Welcome back, Learner!</h1>
+          <h1 className="text-3xl font-bold tracking-tight text-foreground">
+            Welcome back, {profile?.name || "Learner"}!
+          </h1>
           <div className="flex space-x-2">
             <div className="flex items-center space-x-1 bg-orange-500/10 text-orange-600 px-3 py-1.5 rounded-full font-bold">
               <Flame className="w-4 h-4" />
-              <span>3</span>
+              <span>{profile?.streak || 0}</span>
             </div>
             <div className="flex items-center space-x-1 bg-yellow-500/10 text-yellow-600 px-3 py-1.5 rounded-full font-bold">
               <Star className="w-4 h-4" />
-              <span>450</span>
+              <span>{profile?.points || 0}</span>
             </div>
           </div>
         </div>
@@ -72,12 +105,11 @@ export default function DashboardPage() {
             <div className="space-y-2">
               <div className="flex justify-between text-sm font-medium">
                 <span>Mission Progress</span>
-                <span>{learnedCount}/5 Words</span>
+                <span>{learnedToday}/5 Words</span>
               </div>
               <Progress value={progress} className="h-3 rounded-full bg-muted" />
             </div>
           </div>
-          {/* Background decoration */}
           <div className="absolute top-0 right-0 w-32 h-32 brand-gradient opacity-10 rounded-full -mr-16 -mt-16" />
         </div>
       </section>
@@ -98,13 +130,17 @@ export default function DashboardPage() {
               </div>
             ))
           ) : dailyWords ? (
-            dailyWords.map((wordData, i) => (
-              <WordCard 
-                key={i} 
-                wordData={wordData} 
-                onSave={handleSaveWord}
-              />
-            ))
+            dailyWords.map((wordData, i) => {
+              const isAlreadySaved = userWords?.some(w => w.id === wordData.word.toLowerCase());
+              return (
+                <WordCard 
+                  key={i} 
+                  wordData={wordData} 
+                  isSaved={isAlreadySaved}
+                  onSave={() => handleSaveWord(wordData)}
+                />
+              )
+            })
           ) : (
              <Alert>
                <Info className="h-4 w-4" />
@@ -118,41 +154,17 @@ export default function DashboardPage() {
       </section>
 
       {progress === 100 && (
-        <section className="text-center py-12 px-6 rounded-3xl brand-gradient text-white space-y-4 animate-in fade-in zoom-in duration-500">
+        <section className="text-center py-12 px-6 rounded-3xl brand-gradient text-white space-y-4 animate-in fade-in zoom-in duration-500 shadow-xl">
           <div className="mx-auto w-16 h-16 rounded-full bg-white/20 flex items-center justify-center">
             <Trophy className="w-8 h-8" />
           </div>
           <h2 className="text-2xl font-bold">Mission Accomplished!</h2>
           <p className="opacity-90">You've learned your 5 words for today. Ready for a quiz?</p>
           <Button variant="secondary" className="rounded-full px-8 py-6 h-auto text-lg font-bold" asChild>
-            <a href="/quiz">Start Adaptive Quiz</a>
+            <Link href="/quiz">Start Adaptive Quiz</Link>
           </Button>
         </section>
       )}
     </div>
-  );
-}
-
-function Trophy(props: any) {
-  return (
-    <svg
-      {...props}
-      xmlns="http://www.w3.org/2000/svg"
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
-      <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
-      <path d="M4 22h16" />
-      <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
-      <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
-      <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
-    </svg>
   );
 }

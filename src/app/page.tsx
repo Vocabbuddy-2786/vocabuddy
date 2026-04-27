@@ -1,15 +1,19 @@
+
 "use client"
 
-import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { BookOpen, Sparkles, Trophy, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useUser } from "@/firebase";
+import Link from "next/link";
 
 export default function LandingPage() {
   const router = useRouter();
+  const { user, isUserLoading } = useUser();
 
-  // In a real app, check auth state here
-  // For this scaffold, let's just make a pretty landing and a "Enter App" button
+  if (!isUserLoading && user) {
+    router.push("/"); // Dashboard is at root for (app) group
+  }
   
   return (
     <div className="min-h-screen flex flex-col font-body">
@@ -20,8 +24,8 @@ export default function LandingPage() {
           </div>
           <span className="text-2xl font-black tracking-tighter">VocaBuddy</span>
         </div>
-        <Button variant="outline" className="rounded-full px-8 font-bold" onClick={() => router.push('/dashboard')}>
-          Login
+        <Button variant="outline" className="rounded-full px-8 font-bold" asChild>
+          <Link href="/login">Login</Link>
         </Button>
       </header>
 
@@ -40,11 +44,8 @@ export default function LandingPage() {
               VocaBuddy uses cutting-edge AI to generate personalized vocabulary words and adaptive quizzes tailored to your progress.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
-              <Button onClick={() => router.push('/')} className="h-16 px-10 rounded-2xl text-xl font-bold brand-gradient text-white shadow-xl w-full sm:w-auto">
-                Start Learning Free
-              </Button>
-              <Button variant="outline" className="h-16 px-10 rounded-2xl text-xl font-bold w-full sm:w-auto">
-                How it Works
+              <Button asChild className="h-16 px-10 rounded-2xl text-xl font-bold brand-gradient text-white shadow-xl w-full sm:w-auto">
+                <Link href="/login">Start Learning Free</Link>
               </Button>
             </div>
           </div>

@@ -1,23 +1,20 @@
+
 "use client"
 
 import { useState, useEffect } from "react";
 import { generateAdaptiveQuiz, type GenerateAdaptiveQuizOutput } from "@/ai/flows/generate-adaptive-quiz";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { Loader2, CheckCircle2, XCircle, ChevronRight, Trophy, RotateCcw } from "lucide-react";
+import { Loader2, CheckCircle2, XCircle, ChevronRight, Trophy, RotateCcw, BookOpen } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
-
-// Mock learned words for demo purposes if DB is empty
-const mockLearnedWords = [
-  { word: "Resilient", meaning: "Able to withstand or recover quickly from difficult conditions.", example: "She is a resilient woman who overcomes every obstacle.", pronunciation: "/rɪˈzɪl.jənt/", translations: { french: "résilient", german: "belastbar", spanish: "resiliente" }, difficulty: "Advanced", category: "Personality" },
-  { word: "Ephemeral", meaning: "Lasting for a very short time.", example: "The ephemeral beauty of a sunset.", pronunciation: "/ɪˈfem.ər.əl/", translations: { french: "éphémère", german: "vergänglich", spanish: "efímero" }, difficulty: "Advanced", category: "Time" },
-  { word: "Inquisitive", meaning: "Curious or inquiring.", example: "He has a very inquisitive mind.", pronunciation: "/ɪnˈkwɪz.ɪ.tɪv/", translations: { french: "curieux", german: "neugierig", spanish: "inquisitivo" }, difficulty: "Intermediate", category: "Personality" },
-  { word: "Pragmatic", meaning: "Dealing with things sensibly and realistically.", example: "We need a pragmatic approach to this problem.", pronunciation: "/præɡˈmæt.ɪk/", translations: { french: "pragmatique", german: "pragmatisch", spanish: "pragmático" }, difficulty: "Intermediate", category: "Business" },
-  { word: "Lethargic", meaning: "Affected by lethargy; sluggish and apathetic.", example: "I felt lethargic after the long flight.", pronunciation: "/ləˈθɑː.dʒɪk/", translations: { french: "léthargique", german: "lethargisch", spanish: "letárgico" }, difficulty: "Intermediate", category: "Everyday English" }
-];
+import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { collection, doc, setDoc, updateDoc, increment } from "firebase/firestore";
+import Link from "next/link";
 
 export default function QuizPage() {
+  const { user } = useUser();
+  const db = useFirestore();
   const [quiz, setQuiz] = useState<GenerateAdaptiveQuizOutput | null>(null);
   const [loading, setLoading] = useState(true);
   const [currentIdx, setCurrentIdx] = useState(0);
@@ -26,19 +23,41 @@ export default function QuizPage() {
   const [score, setScore] = useState(0);
   const [finished, setFinished] = useState(false);
 
+  // Fetch real learned words
+  const userWordsRef = useMemoFirebase(() => user ? collection(db, "users", user.uid, "userWords") : null, [db, user]);
+  const { data: userWords, isLoading: isWordsLoading } = useCollection(userWordsRef);
+
   useEffect(() => {
-    loadQuiz();
-  }, []);
+    if (!isWordsLoading && userWords) {
+      loadQuiz();
+    }
+  }, [isWordsLoading, userWords]);
 
   const loadQuiz = async () => {
+    if (!userWords || userWords.length < 3) {
+      setLoading(false);
+      return;
+    }
+
     setLoading(true);
     setFinished(false);
     setCurrentIdx(0);
     setScore(0);
     try {
+      // Map Firestore word entries to the format expected by the AI flow
+      const learnedWordsData = userWords.map(w => ({
+        word: w.wordData.word,
+        meaning: w.wordData.meaning,
+        example: w.wordData.example,
+        pronunciation: w.wordData.pronunciation,
+        translations: w.wordData.translations,
+        difficulty: w.wordData.difficulty,
+        category: w.wordData.category,
+      }));
+
       const data = await generateAdaptiveQuiz({
-        learnedWords: mockLearnedWords,
-        weakWords: [],
+        learnedWords: learnedWordsData,
+        weakWords: userWords.filter(w => w.masteryLevel < 2).map(w => w.id),
         numQuestions: 5
       });
       setQuiz(data);
@@ -51,24 +70,64 @@ export default function QuizPage() {
   };
 
   const handleOptionClick = (option: string) => {
-    if (selectedOption !== null) return;
+    if (selectedOption !== null || !quiz || !user) return;
+    
     setSelectedOption(option);
-    const correct = option === quiz?.questions[currentIdx].correctAnswer;
+    const q = quiz.questions[currentIdx];
+    const correct = option === q.correctAnswer;
     setIsCorrect(correct);
-    if (correct) setScore(s => s + 1);
+    
+    if (correct) {
+      setScore(s => s + 1);
+    }
+
+    // Update individual word mastery in background
+    const wordId = q.word.toLowerCase();
+    const wordRef = doc(db, "users", user.uid, "userWords", wordId);
+    updateDoc(wordRef, {
+      correctAttempts: increment(correct ? 1 : 0),
+      incorrectAttempts: increment(correct ? 0 : 1),
+      masteryLevel: increment(correct ? 0.5 : -0.25),
+      lastReviewedAt: new Date().toISOString(),
+    }).catch(() => {});
   };
 
-  const handleNext = () => {
-    if (currentIdx < (quiz?.questions.length || 0) - 1) {
+  const handleNext = async () => {
+    if (!quiz || !user) return;
+
+    if (currentIdx < quiz.questions.length - 1) {
       setCurrentIdx(i => i + 1);
       setSelectedOption(null);
       setIsCorrect(null);
     } else {
       setFinished(true);
+      
+      // Save quiz result
+      const quizRef = doc(collection(db, "users", user.uid, "quizAttempts"));
+      setDoc(quizRef, {
+        id: quizRef.id,
+        userId: user.uid,
+        score: score,
+        totalQuestions: quiz.questions.length,
+        quizDate: new Date().toISOString(),
+      });
+
+      // Update total points
+      const profileRef = doc(db, "users", user.uid);
+      updateDoc(profileRef, {
+        points: increment(score * 20),
+        updatedAt: new Date().toISOString(),
+      });
+      
+      // Also update leaderboard
+      updateDoc(doc(db, "leaderboard_entries", user.uid), {
+        points: increment(score * 20),
+        updatedAt: new Date().toISOString(),
+      });
     }
   };
 
-  if (loading) {
+  if (loading || isWordsLoading) {
     return (
       <div className="min-h-[70vh] flex flex-col items-center justify-center space-y-6">
         <div className="relative">
@@ -80,8 +139,25 @@ export default function QuizPage() {
     );
   }
 
+  if (!userWords || userWords.length < 3) {
+    return (
+      <div className="min-h-[70vh] flex flex-col items-center justify-center text-center space-y-6 px-6">
+        <div className="w-20 h-20 bg-muted rounded-full flex items-center justify-center">
+          <BookOpen className="w-10 h-10 text-muted-foreground" />
+        </div>
+        <div className="space-y-2">
+          <h2 className="text-2xl font-bold">Not Enough Words</h2>
+          <p className="text-muted-foreground max-w-sm">You need to learn at least 3 words to generate an adaptive quiz. Head back to the dashboard to find more!</p>
+        </div>
+        <Button className="rounded-full px-8 h-12 font-bold brand-gradient text-white" asChild>
+          <Link href="/">Explore Dashboard</Link>
+        </Button>
+      </div>
+    );
+  }
+
   if (finished) {
-    const percentage = (score / (quiz?.questions.length || 5)) * 100;
+    const percentage = quiz ? (score / quiz.questions.length) * 100 : 0;
     return (
       <div className="max-w-md mx-auto space-y-8 animate-in zoom-in duration-300">
         <div className="text-center space-y-4 pt-10">
@@ -118,7 +194,7 @@ export default function QuizPage() {
             <RotateCcw className="mr-2 h-5 w-5" /> Retake Quiz
           </Button>
           <Button variant="outline" className="h-14 rounded-2xl font-bold text-lg" asChild>
-            <a href="/">Back to Home</a>
+            <Link href="/">Back to Home</Link>
           </Button>
         </div>
       </div>

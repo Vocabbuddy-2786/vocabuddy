@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState } from "react";
@@ -8,11 +9,19 @@ import { lookupWordDetails, type LookupWordDetailsOutput } from "@/ai/flows/look
 import { WordCard } from "@/components/word-card";
 import { toast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { doc, setDoc, collection } from "firebase/firestore";
 
 export default function SearchPage() {
+  const { user } = useUser();
+  const db = useFirestore();
   const [query, setQuery] = useState("");
   const [result, setResult] = useState<LookupWordDetailsOutput | null>(null);
   const [loading, setLoading] = useState(false);
+
+  // Check if result is already in collection
+  const userWordsRef = useMemoFirebase(() => user ? collection(db, "users", user.uid, "userWords") : null, [db, user]);
+  const { data: userWords } = useCollection(userWordsRef);
 
   const handleSearch = async (e?: React.FormEvent) => {
     e?.preventDefault();
@@ -34,6 +43,31 @@ export default function SearchPage() {
       setLoading(false);
     }
   };
+
+  const handleSaveWord = () => {
+    if (!user || !result) return;
+    
+    const wordId = result.word.toLowerCase();
+    const saveRef = doc(db, "users", user.uid, "userWords", wordId);
+    
+    setDoc(saveRef, {
+      id: wordId,
+      userId: user.uid,
+      wordData: result,
+      learnedAt: new Date().toISOString(),
+      masteryLevel: 0,
+      correctAttempts: 0,
+      incorrectAttempts: 0,
+      lastReviewedAt: null,
+    }, { merge: true });
+
+    toast({
+      title: "Word Saved",
+      description: `${result.word} added to your collection.`,
+    });
+  };
+
+  const isAlreadySaved = result ? userWords?.some(w => w.id === result.word.toLowerCase()) : false;
 
   return (
     <div className="space-y-8 pb-20">
@@ -69,7 +103,8 @@ export default function SearchPage() {
           <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
             <WordCard 
               wordData={result} 
-              onSave={() => toast({ title: "Word Saved", description: `${result.word} added to your collection.` })}
+              isSaved={isAlreadySaved}
+              onSave={handleSaveWord}
             />
           </div>
         )}
