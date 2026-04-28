@@ -1,8 +1,8 @@
 
 "use client"
 
-import { useState, useEffect } from "react";
-import { Flame, Star, Zap, Info, Trophy, Globe } from "lucide-react";
+import { useState, useEffect, useCallback } from "react";
+import { Flame, Star, Zap, Info, Trophy, Globe, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { WordCard } from "@/components/word-card";
@@ -28,20 +28,20 @@ export default function DashboardPage() {
   const userWordsRef = useMemoFirebase(() => user ? collection(db, "users", user.uid, "userWords") : null, [db, user]);
   const { data: userWords } = useCollection(userWordsRef);
 
-  useEffect(() => {
-    const today = new Date();
-    const daySeed = today.getFullYear() * 1000 + today.getMonth() * 100 + today.getDate();
-    const fullVocab = getFullVocabulary();
-    
-    const shuffled = [...fullVocab].sort((a, b) => {
-      const hashA = (a.word.length + daySeed) % fullVocab.length;
-      const hashB = (b.word.length + daySeed) % fullVocab.length;
-      return hashA - hashB;
-    });
-
-    setDailyWords(shuffled.slice(0, 5));
-    setLoading(false);
+  const loadWords = useCallback(() => {
+    setLoading(true);
+    // Artificial slight delay for better UX feedback when refreshing
+    setTimeout(() => {
+      const fullVocab = getFullVocabulary();
+      const shuffled = [...fullVocab].sort(() => 0.5 - Math.random());
+      setDailyWords(shuffled.slice(0, 5));
+      setLoading(false);
+    }, 400);
   }, []);
+
+  useEffect(() => {
+    loadWords();
+  }, [loadWords]);
 
   const handleSaveWord = (wordData: any) => {
     if (!user) return;
@@ -144,13 +144,25 @@ export default function DashboardPage() {
         <section className="space-y-6">
           <div className="flex items-center justify-between">
             <h3 className="text-xl font-bold">Daily Vocabulary</h3>
-            <p className="text-sm text-muted-foreground">Handpicked for your growth</p>
+            <div className="flex items-center space-x-4">
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                onClick={loadWords} 
+                className="rounded-full text-muted-foreground hover:text-primary transition-colors"
+                disabled={loading}
+              >
+                <RotateCcw className={`w-4 h-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+                Refresh Words
+              </Button>
+              <p className="text-sm text-muted-foreground hidden sm:block">Handpicked for your growth</p>
+            </div>
           </div>
 
           <div className="space-y-6">
             {loading ? (
               Array(3).fill(0).map((_, i) => (
-                <div key={i} className="space-y-4" key={i}>
+                <div key={i} className="space-y-4">
                   <Skeleton className="h-[200px] w-full rounded-3xl" />
                   <Skeleton className="h-24 w-full rounded-3xl" />
                 </div>
