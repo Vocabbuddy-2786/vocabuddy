@@ -1,7 +1,7 @@
 
 "use client"
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Loader2, CheckCircle2, XCircle, ChevronRight, Trophy, RotateCcw, BookOpen } from "lucide-react";
@@ -18,6 +18,7 @@ export default function QuizPage() {
   const db = useFirestore();
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
   const [loading, setLoading] = useState(true);
+  const [quizStarted, setQuizStarted] = useState(false);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
@@ -27,13 +28,9 @@ export default function QuizPage() {
   const userWordsRef = useMemoFirebase(() => user ? collection(db, "users", user.uid, "userWords") : null, [db, user]);
   const { data: userWords, isLoading: isWordsLoading } = useCollection(userWordsRef);
 
-  useEffect(() => {
-    if (!isWordsLoading) {
-      generateQuiz();
-    }
-  }, [isWordsLoading, userWords]);
+  const generateQuiz = useCallback(() => {
+    if (isWordsLoading || !userWords) return;
 
-  const generateQuiz = () => {
     setLoading(true);
     setFinished(false);
     setCurrentIdx(0);
@@ -41,6 +38,7 @@ export default function QuizPage() {
     setSelectedOption(null);
     setIsCorrect(null);
 
+    // If user has learned enough words, generate an adaptive quiz from their collection
     if (userWords && userWords.length >= 3) {
       const selected = [...userWords].sort(() => 0.5 - Math.random()).slice(0, 5);
       const fullVocab = getFullVocabulary();
@@ -64,15 +62,24 @@ export default function QuizPage() {
       });
       setQuestions(generated);
     } else {
+      // Fallback to predefined quizzes if they haven't learned enough words yet
       const predefined = getPredefinedQuizzes();
       const randomQuiz = predefined[Math.floor(Math.random() * predefined.length)];
       setQuestions(randomQuiz.questions);
     }
     
+    setQuizStarted(true);
     setLoading(false);
-  };
+  }, [isWordsLoading, userWords]);
 
-  const handleOptionClick = (option: string) => {
+  // Only auto-generate the quiz once when data is ready
+  useEffect(() => {
+    if (!isWordsLoading && userWords && !quizStarted) {
+      generateQuiz();
+    }
+  }, [isWordsLoading, userWords, quizStarted, generateQuiz]);
+
+  const handleOptionClick = async (option: string) => {
     if (selectedOption !== null || !user) return;
     
     setSelectedOption(option);
@@ -84,14 +91,19 @@ export default function QuizPage() {
       setScore(s => s + 1);
     }
 
-    const wordId = q.word.toLowerCase();
-    const wordRef = doc(db, "users", user.uid, "userWords", wordId);
-    updateDoc(wordRef, {
-      correctAttempts: increment(correct ? 1 : 0),
-      incorrectAttempts: increment(correct ? 0 : 1),
-      masteryLevel: increment(correct ? 0.5 : -0.25),
-      lastReviewedAt: new Date().toISOString(),
-    }).catch(() => {});
+    // Update word progress in the background
+    try {
+      const wordId = q.word.toLowerCase();
+      const wordRef = doc(db, "users", user.uid, "userWords", wordId);
+      await updateDoc(wordRef, {
+        correctAttempts: increment(correct ? 1 : 0),
+        incorrectAttempts: increment(correct ? 0 : 1),
+        masteryLevel: increment(correct ? 0.5 : -0.25),
+        lastReviewedAt: new Date().toISOString(),
+      });
+    } catch (err) {
+      console.error("Failed to update word progress:", err);
+    }
   };
 
   const handleNext = async () => {
@@ -104,29 +116,35 @@ export default function QuizPage() {
     } else {
       setFinished(true);
       
-      const quizRef = doc(collection(db, "users", user.uid, "quizAttempts"));
-      setDoc(quizRef, {
-        id: quizRef.id,
-        userId: user.uid,
-        score: score,
-        totalQuestions: questions.length,
-        quizDate: new Date().toISOString(),
-      });
+      try {
+        // Save the final attempt
+        const quizRef = doc(collection(db, "users", user.uid, "quizAttempts"));
+        await setDoc(quizRef, {
+          id: quizRef.id,
+          userId: user.uid,
+          score: score,
+          totalQuestions: questions.length,
+          quizDate: new Date().toISOString(),
+        });
 
-      const profileRef = doc(db, "users", user.uid);
-      updateDoc(profileRef, {
-        points: increment(score * 20),
-        updatedAt: new Date().toISOString(),
-      });
-      
-      updateDoc(doc(db, "leaderboard_entries", user.uid), {
-        points: increment(score * 20),
-        updatedAt: new Date().toISOString(),
-      });
+        // Award points
+        const profileRef = doc(db, "users", user.uid);
+        const leaderboardRef = doc(db, "leaderboard_entries", user.uid);
+        
+        const updateData = {
+          points: increment(score * 20),
+          updatedAt: new Date().toISOString(),
+        };
+
+        await updateDoc(profileRef, updateData);
+        await updateDoc(leaderboardRef, updateData);
+      } catch (err) {
+        console.error("Failed to save final quiz results:", err);
+      }
     }
   };
 
-  if (loading || isWordsLoading) {
+  if (loading || (isWordsLoading && !quizStarted)) {
     return (
       <div className="min-h-[70vh] flex flex-col items-center justify-center space-y-6">
         <div className="relative">
@@ -155,7 +173,7 @@ export default function QuizPage() {
               <div className="space-y-2">
                  <div className="flex justify-between text-sm font-bold uppercase tracking-wider text-muted-foreground">
                    <span>Accuracy</span>
-                   <span>{(score / questions.length) * 100}%</span>
+                   <span>{Math.round((score / questions.length) * 100)}%</span>
                  </div>
                  <Progress value={(score / questions.length) * 100} className="h-4 rounded-full" />
               </div>
@@ -167,13 +185,13 @@ export default function QuizPage() {
                 </div>
                 <div className="p-4 rounded-2xl bg-blue-50 text-blue-700 border border-blue-100 text-center">
                    <p className="text-2xl font-black">+{score * 20}</p>
-                   <p className="text-xs uppercase font-bold">Points</p>
+                   <p className="text-xs uppercase font-bold">Points Earned</p>
                 </div>
               </div>
             </div>
 
             <div className="flex flex-col space-y-3">
-              <Button onClick={generateQuiz} className="h-14 rounded-2xl brand-gradient text-white font-bold text-lg shadow-lg">
+              <Button onClick={() => { setQuizStarted(false); generateQuiz(); }} className="h-14 rounded-2xl brand-gradient text-white font-bold text-lg shadow-lg">
                 <RotateCcw className="mr-2 h-5 w-5" /> Retake Quiz
               </Button>
               <Button variant="outline" className="h-14 rounded-2xl font-bold text-lg" asChild>
@@ -192,7 +210,9 @@ export default function QuizPage() {
             </div>
 
             <div className="space-y-6">
-              <h2 className="text-3xl font-bold text-foreground leading-tight">{questions[currentIdx]?.questionText}</h2>
+              <h2 className="text-3xl font-bold text-foreground leading-tight">
+                {questions[currentIdx]?.questionText}
+              </h2>
               <div className="grid gap-3">
                 {questions[currentIdx]?.options.map((option, i) => {
                   const isSelected = selectedOption === option;
@@ -223,7 +243,7 @@ export default function QuizPage() {
             </div>
 
             {selectedOption !== null && (
-              <div className="animate-in slide-in-from-bottom-4 duration-300">
+              <div className="animate-in slide-in-from-bottom-4 duration-300 pt-4">
                 <Button onClick={handleNext} className="w-full h-16 rounded-2xl text-xl font-bold brand-gradient text-white shadow-xl">
                   {currentIdx === questions.length - 1 ? "Finish Quiz" : "Continue"} <ChevronRight className="ml-2 h-6 w-6" />
                 </Button>
