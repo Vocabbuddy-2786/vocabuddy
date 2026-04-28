@@ -2,23 +2,25 @@
 "use client"
 
 import { useState } from "react";
-import { Search as SearchIcon, Info, Globe } from "lucide-react";
+import { Search as SearchIcon, Info, Globe, Loader2, Sparkles } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { WordCard } from "@/components/word-card";
 import { toast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase, setDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase";
+import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase, setDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase";
 import { doc, collection } from "firebase/firestore";
 import { findWordByTerm } from "@/lib/data-loader";
 import { ProtectedLayout } from "@/components/protected-layout";
+import { lookupWordDetails } from "@/ai/flows/lookup-word-details";
 
 export default function SearchPage() {
   const { user } = useUser();
   const db = useFirestore();
   const [query, setQuery] = useState("");
   const [result, setResult] = useState<any | null>(null);
+  const [isSearching, setIsSearching] = useState(false);
 
   const userProfileRef = useMemoFirebase(() => user ? doc(db, "users", user.uid) : null, [db, user]);
   const { data: profile } = useDoc(userProfileRef);
@@ -26,22 +28,42 @@ export default function SearchPage() {
   const userWordsRef = useMemoFirebase(() => user ? collection(db, "users", user.uid, "userWords") : null, [db, user]);
   const { data: userWords } = useCollection(userWordsRef);
 
-  const handleSearch = (e?: React.FormEvent) => {
+  const handleSearch = async (e?: React.FormEvent) => {
     e?.preventDefault();
     const searchTerm = query.trim().toLowerCase();
     if (!searchTerm) return;
 
-    const found = findWordByTerm(searchTerm);
-    
-    if (found) {
-      setResult(found);
-    } else {
-      setResult(null);
+    setIsSearching(true);
+    setResult(null);
+
+    try {
+      // 1. Try local library first for speed
+      const found = findWordByTerm(searchTerm);
+      
+      if (found) {
+        setResult(found);
+      } else {
+        // 2. Fallback to Gemini AI if not found locally
+        const aiResult = await lookupWordDetails({ word: searchTerm });
+        if (aiResult) {
+          setResult(aiResult);
+        } else {
+          toast({
+            title: "Word Not Found",
+            description: "Even Gemini couldn't find details for that one. Try something else!",
+            variant: "destructive",
+          });
+        }
+      }
+    } catch (error) {
+      console.error("Search failed:", error);
       toast({
-        title: "Word Not Found",
-        description: "This word isn't in our current library. Try 'Eloquent' or 'Vibrant'!",
+        title: "Search Error",
+        description: "Something went wrong with the AI search. Please try again.",
         variant: "destructive",
       });
+    } finally {
+      setIsSearching(false);
     }
   };
 
@@ -85,7 +107,7 @@ export default function SearchPage() {
         <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <h1 className="text-3xl font-bold tracking-tight">Explore the Library</h1>
-            <p className="text-muted-foreground">Search our curated list of linguistic gems.</p>
+            <p className="text-muted-foreground">Search our curated list or ask Gemini to define a new word.</p>
           </div>
           
           <div className="flex items-center space-x-2 bg-white/50 border border-border px-3 py-1.5 rounded-full shadow-sm self-start sm:self-center">
@@ -110,17 +132,34 @@ export default function SearchPage() {
             <Input 
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Type a word (e.g., Eloquent)..." 
+              placeholder="Type any word (e.g., Serendipity)..." 
               className="pl-10 h-14 rounded-2xl text-lg shadow-sm focus-visible:ring-primary"
+              disabled={isSearching}
             />
           </div>
-          <Button type="submit" className="h-14 rounded-2xl px-8 font-bold brand-gradient text-white">
-            Search
+          <Button type="submit" className="h-14 rounded-2xl px-8 font-bold brand-gradient text-white flex items-center space-x-2" disabled={isSearching}>
+            {isSearching ? (
+              <Loader2 className="w-5 h-5 animate-spin" />
+            ) : (
+              <>
+                <Sparkles className="w-5 h-5" />
+                <span>Search</span>
+              </>
+            )}
           </Button>
         </form>
 
         <div className="space-y-6">
-          {result && (
+          {isSearching && (
+            <div className="flex flex-col items-center justify-center py-20 space-y-4 animate-in fade-in">
+              <div className="p-4 rounded-full bg-primary/10 animate-pulse">
+                <Sparkles className="w-8 h-8 text-primary" />
+              </div>
+              <p className="text-lg font-bold text-muted-foreground">Gemini is analyzing the word...</p>
+            </div>
+          )}
+
+          {result && !isSearching && (
             <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
               <WordCard 
                 wordData={result} 
@@ -131,12 +170,12 @@ export default function SearchPage() {
             </div>
           )}
 
-          {!result && (
+          {!result && !isSearching && (
              <Alert variant="default" className="border-accent/20 bg-accent/5">
                <Info className="h-4 w-4 text-accent" />
-               <AlertTitle className="text-accent font-bold">Find your next favorite word</AlertTitle>
+               <AlertTitle className="text-accent font-bold">Powered by Gemini AI</AlertTitle>
                <AlertDescription>
-                 VocaBuddy library contains many academic, business, and everyday English terms.
+                 Search for any word in the English language. If it's not in our library, Gemini will generate details for you instantly.
                </AlertDescription>
              </Alert>
           )}
