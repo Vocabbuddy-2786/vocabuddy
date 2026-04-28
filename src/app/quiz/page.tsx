@@ -38,6 +38,8 @@ export default function QuizPage() {
     setFinished(false);
     setCurrentIdx(0);
     setScore(0);
+    setSelectedOption(null);
+    setIsCorrect(null);
 
     if (userWords && userWords.length >= 3) {
       const selected = [...userWords].sort(() => 0.5 - Math.random()).slice(0, 5);

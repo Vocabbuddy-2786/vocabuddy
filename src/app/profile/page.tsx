@@ -51,7 +51,7 @@ export default function ProfilePage() {
 
   return (
     <ProtectedLayout>
-      <div className="space-y-8 pb-20">
+      <div className="space-y-8 pb-20 pt-4">
         <header className="flex flex-col items-center space-y-4 py-6">
           <div className="relative">
             <Avatar className="w-32 h-32 border-4 border-white shadow-2xl">

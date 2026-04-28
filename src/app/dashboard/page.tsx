@@ -150,7 +150,7 @@ export default function DashboardPage() {
           <div className="space-y-6">
             {loading ? (
               Array(3).fill(0).map((_, i) => (
-                <div key={i} className="space-y-4">
+                <div key={i} className="space-y-4" key={i}>
                   <Skeleton className="h-[200px] w-full rounded-3xl" />
                   <Skeleton className="h-24 w-full rounded-3xl" />
                 </div>
