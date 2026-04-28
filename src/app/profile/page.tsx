@@ -1,17 +1,37 @@
 
 "use client"
 
-import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
+import { useState, useEffect } from "react";
+import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase, updateDocumentNonBlocking } from "@/firebase";
 import { doc, collection } from "firebase/firestore";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Flame, Star, Target, BookOpen, Award, Settings, LogOut } from "lucide-react";
+import { Flame, Star, Target, BookOpen, Award, Settings, LogOut, Loader2, Save } from "lucide-react";
 import { signOut } from "firebase/auth";
 import { useAuth } from "@/firebase";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ProtectedLayout } from "@/components/protected-layout";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { toast } from "@/hooks/use-toast";
 
 const badges = [
   { name: "First Steps", icon: "🌱", description: "Learned your first word.", criteria: 1 },
@@ -33,8 +53,56 @@ export default function ProfilePage() {
 
   const wordCount = userWords?.length || 0;
 
+  // Settings state
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [settingsName, setSettingsName] = useState("");
+  const [settingsAvatar, setSettingsAvatar] = useState("");
+  const [settingsLang, setSettingsLang] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    if (profile) {
+      setSettingsName(profile.name || "");
+      setSettingsAvatar(profile.avatarUrl || "");
+      setSettingsLang(profile.targetLanguage || "none");
+    }
+  }, [profile]);
+
   const handleLogout = () => {
     signOut(auth);
+  };
+
+  const handleSaveSettings = async () => {
+    if (!user) return;
+    setIsSaving(true);
+    try {
+      const userDocRef = doc(db, "users", user.uid);
+      const leaderboardDocRef = doc(db, "leaderboard_entries", user.uid);
+      
+      const updateData = {
+        name: settingsName,
+        avatarUrl: settingsAvatar,
+        targetLanguage: settingsLang,
+        updatedAt: new Date().toISOString()
+      };
+
+      updateDocumentNonBlocking(userDocRef, updateData);
+      updateDocumentNonBlocking(leaderboardDocRef, updateData);
+
+      toast({
+        title: "Settings Saved",
+        description: "Your profile has been updated successfully.",
+      });
+      setIsSettingsOpen(false);
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to save settings. Please try again.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   if (isProfileLoading) {
@@ -67,9 +135,65 @@ export default function ProfilePage() {
             </p>
           </div>
           <div className="flex space-x-3">
-            <Button variant="outline" size="sm" className="rounded-full px-6">
-              <Settings className="w-4 h-4 mr-2" /> Settings
-            </Button>
+            <Dialog open={isSettingsOpen} onOpenChange={setIsSettingsOpen}>
+              <DialogTrigger asChild>
+                <Button variant="outline" size="sm" className="rounded-full px-6">
+                  <Settings className="w-4 h-4 mr-2" /> Settings
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[425px] rounded-3xl">
+                <DialogHeader>
+                  <DialogTitle>Edit Profile</DialogTitle>
+                  <DialogDescription>
+                    Make changes to your profile here. Click save when you're done.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-4 py-4">
+                  <div className="grid gap-2">
+                    <Label htmlFor="name">Display Name</Label>
+                    <Input
+                      id="name"
+                      value={settingsName}
+                      onChange={(e) => setSettingsName(e.target.value)}
+                      className="rounded-xl"
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="avatar">Avatar URL</Label>
+                    <Input
+                      id="avatar"
+                      value={settingsAvatar}
+                      onChange={(e) => setSettingsAvatar(e.target.value)}
+                      className="rounded-xl"
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="language">Target Language</Label>
+                    <Select value={settingsLang} onValueChange={setSettingsLang}>
+                      <SelectTrigger className="rounded-xl">
+                        <SelectValue placeholder="Select a language" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="none">English Only</SelectItem>
+                        <SelectItem value="french">French</SelectItem>
+                        <SelectItem value="german">German</SelectItem>
+                        <SelectItem value="spanish">Spanish</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                <DialogFooter>
+                  <Button 
+                    onClick={handleSaveSettings} 
+                    disabled={isSaving}
+                    className="rounded-xl brand-gradient text-white w-full"
+                  >
+                    {isSaving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Save className="w-4 h-4 mr-2" />}
+                    Save Changes
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
             <Button variant="outline" size="sm" className="rounded-full px-6 text-destructive hover:bg-destructive/10" onClick={handleLogout}>
               <LogOut className="w-4 h-4 mr-2" /> Logout
             </Button>
