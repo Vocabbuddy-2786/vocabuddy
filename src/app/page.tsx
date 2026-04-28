@@ -31,6 +31,28 @@ export default function LoginPage() {
     }
   }, [user, isUserLoading, router]);
 
+  const getFriendlyErrorMessage = (error: any) => {
+    const code = error?.code || "";
+    switch (code) {
+      case "auth/user-not-found":
+        return "No account found with this email. Please sign up!";
+      case "auth/wrong-password":
+        return "Incorrect password. Please try again.";
+      case "auth/email-already-in-use":
+        return "This email is already registered. Try signing in instead!";
+      case "auth/invalid-email":
+        return "Please enter a valid email address.";
+      case "auth/weak-password":
+        return "Password should be at least 6 characters.";
+      case "auth/popup-closed-by-user":
+        return "Sign-in was cancelled.";
+      case "auth/network-request-failed":
+        return "Connection error. Please check your internet.";
+      default:
+        return "Something went wrong. Please try again!";
+    }
+  };
+
   const handleAuthSuccess = async (authUser: any) => {
     const userRef = doc(db, "users", authUser.uid);
     const userDoc = await getDoc(userRef);
@@ -67,8 +89,8 @@ export default function LoginPage() {
       toast({ title: isLogin ? "Welcome back!" : "Account created!" });
     } catch (error: any) {
       toast({
-        title: "Authentication Error",
-        description: error.message,
+        title: isLogin ? "Sign In Issue" : "Sign Up Issue",
+        description: getFriendlyErrorMessage(error),
         variant: "destructive",
       });
     } finally {
@@ -85,8 +107,8 @@ export default function LoginPage() {
       toast({ title: "Successfully signed in with Google" });
     } catch (error: any) {
       toast({
-        title: "Google Sign-In Failed",
-        description: error.message,
+        title: "Google Sign-In Issue",
+        description: getFriendlyErrorMessage(error),
         variant: "destructive",
       });
     } finally {
