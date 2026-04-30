@@ -1,8 +1,7 @@
-
 "use client"
 
 import { useState, useEffect, useCallback } from "react";
-import { Flame, Star, Zap, Info, Trophy, Globe, RotateCcw } from "lucide-react";
+import { Flame, Star, Zap, Info, Trophy, Globe, RotateCcw, GraduationCap, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { WordCard } from "@/components/word-card";
@@ -15,6 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import Link from "next/link";
 import { getFullVocabulary } from "@/lib/data-loader";
 import { ProtectedLayout } from "@/components/protected-layout";
+import { Card, CardContent } from "@/components/ui/card";
 
 export default function DashboardPage() {
   const { user } = useUser();
@@ -30,7 +30,6 @@ export default function DashboardPage() {
 
   const loadWords = useCallback(() => {
     setLoading(true);
-    // Artificial slight delay for better UX feedback when refreshing
     setTimeout(() => {
       const fullVocab = getFullVocabulary();
       const shuffled = [...fullVocab].sort(() => 0.5 - Math.random());
@@ -122,22 +121,42 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="p-6 rounded-3xl bg-white shadow-sm border border-border relative overflow-hidden">
-            <div className="relative z-10 space-y-4">
-              <div className="flex items-center space-x-2 text-primary font-bold">
-                <Zap className="w-5 h-5 fill-current" />
-                <span className="uppercase tracking-widest text-xs">Today's Mission</span>
-              </div>
-              <h2 className="text-2xl font-bold">Learn 5 Fresh Words</h2>
-              <div className="space-y-2">
-                <div className="flex justify-between text-sm font-medium">
-                  <span>Mission Progress</span>
-                  <span>{learnedToday}/5 Words</span>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="p-6 rounded-3xl bg-white shadow-sm border border-border relative overflow-hidden">
+              <div className="relative z-10 space-y-4">
+                <div className="flex items-center space-x-2 text-primary font-bold">
+                  <Zap className="w-5 h-5 fill-current" />
+                  <span className="uppercase tracking-widest text-xs">Today's Mission</span>
                 </div>
-                <Progress value={progress} className="h-3 rounded-full bg-muted" />
+                <h2 className="text-2xl font-bold">Learn 5 Fresh Words</h2>
+                <div className="space-y-2">
+                  <div className="flex justify-between text-sm font-medium">
+                    <span>Mission Progress</span>
+                    <span>{learnedToday}/5 Words</span>
+                  </div>
+                  <Progress value={progress} className="h-3 rounded-full bg-muted" />
+                </div>
               </div>
+              <div className="absolute top-0 right-0 w-32 h-32 brand-gradient opacity-10 rounded-full -mr-16 -mt-16" />
             </div>
-            <div className="absolute top-0 right-0 w-32 h-32 brand-gradient opacity-10 rounded-full -mr-16 -mt-16" />
+
+            <Link href="/tutor" className="block group">
+              <Card className="h-full border-none shadow-sm rounded-3xl overflow-hidden hover:shadow-md transition-all duration-300">
+                <CardContent className="p-6 flex flex-col justify-between h-full bg-accent/5">
+                  <div className="space-y-2">
+                    <div className="flex items-center space-x-2 text-accent font-bold">
+                      <GraduationCap className="w-5 h-5" />
+                      <span className="uppercase tracking-widest text-xs">AI Support</span>
+                    </div>
+                    <h2 className="text-2xl font-bold">Chat with Tutor</h2>
+                    <p className="text-sm text-muted-foreground">Practice your learned words in a natural conversation.</p>
+                  </div>
+                  <div className="mt-4 flex items-center text-accent font-bold text-sm group-hover:translate-x-1 transition-transform">
+                    Start Chatting <ArrowRight className="ml-2 w-4 h-4" />
+                  </div>
+                </CardContent>
+              </Card>
+            </Link>
           </div>
         </section>
 
@@ -199,9 +218,14 @@ export default function DashboardPage() {
             </div>
             <h2 className="text-2xl font-bold">Mission Accomplished!</h2>
             <p className="opacity-90">You've learned your 5 words for today. Ready for a quiz?</p>
-            <Button variant="secondary" className="rounded-full px-8 py-6 h-auto text-lg font-bold" asChild>
-              <Link href="/quiz">Start Adaptive Quiz</Link>
-            </Button>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+              <Button variant="secondary" className="rounded-full px-8 py-6 h-auto text-lg font-bold w-full sm:w-auto" asChild>
+                <Link href="/quiz">Start Adaptive Quiz</Link>
+              </Button>
+              <Button variant="ghost" className="rounded-full px-8 py-6 h-auto text-lg font-bold text-white hover:bg-white/10 w-full sm:w-auto" asChild>
+                <Link href="/tutor">Chat with Tutor</Link>
+              </Button>
+            </div>
           </section>
         )}
       </div>

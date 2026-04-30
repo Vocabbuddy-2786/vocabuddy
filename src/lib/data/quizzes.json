@@ -1,140 +1,248 @@
 {
   "predefinedQuizzes": [
     {
-      "id": "quiz_beginner_1",
-      "title": "Daily Essentials",
-      "questions": [
-        {
-          "word": "Vibrant",
-          "questionText": "What is the meaning of 'Vibrant'?",
-          "options": ["Full of energy and enthusiasm", "Quiet and dull", "Old and broken", "Fast and scary"],
-          "correctAnswer": "Full of energy and enthusiasm"
-        },
-        {
-          "word": "Diligent",
-          "questionText": "If someone is 'Diligent', they are...",
-          "options": ["Careful and hard-working", "Lazy and tired", "Angry and loud", "Strong and tall"],
-          "correctAnswer": "Careful and hard-working"
-        },
-        {
-          "word": "Kind",
-          "questionText": "A 'Kind' person is...",
-          "options": ["Caring and helpful", "Rude and mean", "Silent and shy", "Angry"],
-          "correctAnswer": "Caring and helpful"
-        },
-        {
-          "word": "Honest",
-          "questionText": "An 'Honest' person always...",
-          "options": ["Tells the truth", "Lies often", "Avoids people", "Gets angry"],
-          "correctAnswer": "Tells the truth"
-        },
-        {
-          "word": "Creative",
-          "questionText": "A 'Creative' person is...",
-          "options": ["Imaginative", "Lazy", "Strict", "Weak"],
-          "correctAnswer": "Imaginative"
-        }
-      ]
-    },
-    {
-      "id": "quiz_intermediate_1",
-      "title": "Skill Builder",
-      "questions": [
-        {
-          "word": "Efficient",
-          "questionText": "Being 'Efficient' means...",
-          "options": ["Working quickly and correctly", "Working slowly", "Making mistakes", "Ignoring tasks"],
-          "correctAnswer": "Working quickly and correctly"
-        },
-        {
-          "word": "Flexible",
-          "questionText": "'Flexible' people can...",
-          "options": ["Adapt to changes", "Refuse changes", "Stay rigid", "Avoid work"],
-          "correctAnswer": "Adapt to changes"
-        },
-        {
-          "word": "Organized",
-          "questionText": "An 'Organized' person is...",
-          "options": ["Neat and planned", "Messy", "Careless", "Lazy"],
-          "correctAnswer": "Neat and planned"
-        },
-        {
-          "word": "Motivated",
-          "questionText": "A 'Motivated' person is...",
-          "options": ["Driven to succeed", "Lazy", "Confused", "Fearful"],
-          "correctAnswer": "Driven to succeed"
-        },
-        {
-          "word": "Logical",
-          "questionText": "'Logical' thinking is based on...",
-          "options": ["Reason and facts", "Emotions", "Guessing", "Dreams"],
-          "correctAnswer": "Reason and facts"
-        }
-      ]
-    },
-    {
-      "id": "quiz_advanced_1",
-      "title": "Academic Mastery",
+      "id": "quiz_global_1",
+      "title": "Global Vocabulary Challenge",
       "questions": [
         {
           "word": "Ephemeral",
-          "questionText": "Something that is 'Ephemeral' lasts for...",
-          "options": ["A very short time", "Forever", "Exactly one year", "A long decade"],
+          "translations": {
+            "german": "Flüchtig",
+            "french": "Éphémère",
+            "spanish": "Efímero"
+          },
+          "questionText": "What does 'Ephemeral' mean?",
+          "options": [
+            "Lasting forever",
+            "A very short time",
+            "Very strong",
+            "Very confusing"
+          ],
           "correctAnswer": "A very short time"
         },
         {
-          "word": "Eloquent",
-          "questionText": "An 'Eloquent' speaker is...",
-          "options": ["Fluent and persuasive", "Quiet and shy", "Difficult to understand", "Aggressive"],
-          "correctAnswer": "Fluent and persuasive"
-        },
-        {
-          "word": "Meticulous",
-          "questionText": "A 'Meticulous' person is...",
-          "options": ["Very careful and precise", "Careless", "Lazy", "Quick but wrong"],
-          "correctAnswer": "Very careful and precise"
-        },
-        {
-          "word": "Pragmatic",
-          "questionText": "'Pragmatic' means...",
-          "options": ["Practical and realistic", "Dreamy", "Confused", "Emotional"],
-          "correctAnswer": "Practical and realistic"
+          "word": "Resilient",
+          "translations": {
+            "german": "Belastbar",
+            "french": "Résilient",
+            "spanish": "Resiliente"
+          },
+          "questionText": "What does 'Resilient' describe?",
+          "options": [
+            "Giving up easily",
+            "Recovering quickly",
+            "Being lazy",
+            "Avoiding problems"
+          ],
+          "correctAnswer": "Recovering quickly"
         },
         {
           "word": "Obscure",
+          "translations": {
+            "german": "Unbekannt",
+            "french": "Obscur",
+            "spanish": "Oscuro"
+          },
           "questionText": "'Obscure' means...",
-          "options": ["Not well known", "Very famous", "Easy", "Clear"],
+          "options": [
+            "Very famous",
+            "Clear and simple",
+            "Not well known",
+            "Very bright"
+          ],
           "correctAnswer": "Not well known"
         },
         {
-          "word": "Resilient",
-          "questionText": "'Resilient' people...",
-          "options": ["Recover quickly", "Give up easily", "Cry often", "Avoid work"],
-          "correctAnswer": "Recover quickly"
+          "word": "Diligent",
+          "translations": {
+            "german": "Fleißig",
+            "french": "Diligent",
+            "spanish": "Diligente"
+          },
+          "questionText": "A 'Diligent' person is...",
+          "options": [
+            "Lazy",
+            "Careful and hardworking",
+            "Angry",
+            "Forgetful"
+          ],
+          "correctAnswer": "Careful and hardworking"
+        },
+        {
+          "word": "Vibrant",
+          "translations": {
+            "german": "Lebhaft",
+            "french": "Vibrant",
+            "spanish": "Vibrante"
+          },
+          "questionText": "'Vibrant' means...",
+          "options": [
+            "Dull and quiet",
+            "Full of life and energy",
+            "Very slow",
+            "Very weak"
+          ],
+          "correctAnswer": "Full of life and energy"
+        },
+        {
+          "word": "Eloquent",
+          "translations": {
+            "german": "Beredt",
+            "french": "Éloquent",
+            "spanish": "Elocuente"
+          },
+          "questionText": "An 'Eloquent' speaker is...",
+          "options": [
+            "Hard to understand",
+            "Fluent and persuasive",
+            "Silent",
+            "Confused"
+          ],
+          "correctAnswer": "Fluent and persuasive"
+        },
+        {
+          "word": "Pragmatic",
+          "translations": {
+            "german": "Pragmatisch",
+            "french": "Pragmatique",
+            "spanish": "Pragmático"
+          },
+          "questionText": "'Pragmatic' means...",
+          "options": [
+            "Emotional",
+            "Practical and realistic",
+            "Dreamy",
+            "Confused"
+          ],
+          "correctAnswer": "Practical and realistic"
         },
         {
           "word": "Serenity",
+          "translations": {
+            "german": "Gelassenheit",
+            "french": "Sérénité",
+            "spanish": "Serenidad"
+          },
           "questionText": "'Serenity' refers to...",
-          "options": ["Calmness", "Chaos", "Noise", "Fear"],
+          "options": [
+            "Chaos",
+            "Calmness",
+            "Noise",
+            "Fear"
+          ],
           "correctAnswer": "Calmness"
         },
         {
-          "word": "Insightful",
-          "questionText": "'Insightful' means...",
-          "options": ["Deep understanding", "Confusion", "Anger", "Fear"],
-          "correctAnswer": "Deep understanding"
+          "word": "Meticulous",
+          "translations": {
+            "german": "Akribisch",
+            "french": "Méticuleux",
+            "spanish": "Meticuloso"
+          },
+          "questionText": "A 'Meticulous' person is...",
+          "options": [
+            "Careless",
+            "Very careful and precise",
+            "Lazy",
+            "Unfocused"
+          ],
+          "correctAnswer": "Very careful and precise"
         },
         {
-          "word": "Innovative",
-          "questionText": "'Innovative' means...",
-          "options": ["New ideas", "Old methods", "Lazy thinking", "Repeating"],
-          "correctAnswer": "New ideas"
+          "word": "Innovation",
+          "translations": {
+            "german": "Innovation",
+            "french": "Innovation",
+            "spanish": "Innovación"
+          },
+          "questionText": "'Innovation' refers to...",
+          "options": [
+            "Old ideas",
+            "New ideas or methods",
+            "Mistakes",
+            "Problems"
+          ],
+          "correctAnswer": "New ideas or methods"
         },
         {
-          "word": "Analytical",
-          "questionText": "'Analytical' thinking is...",
-          "options": ["Breaking down information", "Guessing", "Ignoring", "Avoiding"],
-          "correctAnswer": "Breaking down information"
+          "word": "Curiosity",
+          "translations": {
+            "german": "Neugier",
+            "french": "Curiosité",
+            "spanish": "Curiosidad"
+          },
+          "questionText": "'Curiosity' means...",
+          "options": [
+            "Fear",
+            "Desire to learn",
+            "Anger",
+            "Confusion"
+          ],
+          "correctAnswer": "Desire to learn"
+        },
+        {
+          "word": "Algorithm",
+          "translations": {
+            "german": "Algorithmus",
+            "french": "Algorithme",
+            "spanish": "Algoritmo"
+          },
+          "questionText": "An 'Algorithm' is...",
+          "options": [
+            "A random guess",
+            "A set of rules",
+            "A feeling",
+            "A mistake"
+          ],
+          "correctAnswer": "A set of rules"
+        },
+        {
+          "word": "Solitude",
+          "translations": {
+            "german": "Einsamkeit",
+            "french": "Solitude",
+            "spanish": "Soledad"
+          },
+          "questionText": "'Solitude' means...",
+          "options": [
+            "Being alone",
+            "Being loud",
+            "Being busy",
+            "Being angry"
+          ],
+          "correctAnswer": "Being alone"
+        },
+        {
+          "word": "Abundant",
+          "translations": {
+            "german": "Reichlich",
+            "french": "Abondant",
+            "spanish": "Abundante"
+          },
+          "questionText": "'Abundant' means...",
+          "options": [
+            "Rare",
+            "Plentiful",
+            "Small",
+            "Weak"
+          ],
+          "correctAnswer": "Plentiful"
+        },
+        {
+          "word": "Paradox",
+          "translations": {
+            "german": "Paradoxon",
+            "french": "Paradoxe",
+            "spanish": "Paradoja"
+          },
+          "questionText": "'Paradox' means...",
+          "options": [
+            "Clear truth",
+            "Contradictory idea",
+            "Simple answer",
+            "Fact only"
+          ],
+          "correctAnswer": "Contradictory idea"
         }
       ]
     }

@@ -1,14 +1,14 @@
-
 "use client"
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Search, BookOpen, Trophy, User } from "lucide-react";
+import { Home, Search, BookOpen, Trophy, User, GraduationCap } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navItems = [
   { icon: Home, label: "Home", href: "/dashboard" },
-  { icon: Search, label: "Search", href: "/search" },
+  { icon: Search, label: "Explore", href: "/search" },
+  { icon: GraduationCap, label: "Tutor", href: "/tutor" },
   { icon: BookOpen, label: "Quiz", href: "/quiz" },
   { icon: Trophy, label: "Ranks", href: "/ranks" },
   { icon: User, label: "Profile", href: "/profile" },
@@ -19,7 +19,7 @@ export function NavBar() {
 
   return (
     <div className="fixed bottom-6 left-0 right-0 z-50 flex justify-center px-4">
-      <nav className="glass-card flex items-center justify-around h-16 w-full max-w-lg rounded-full px-2 shadow-2xl border-white/20 bg-white/80">
+      <nav className="glass-card flex items-center justify-around h-16 w-full max-w-xl rounded-full px-2 shadow-2xl border-white/20 bg-white/80">
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = pathname === item.href;
@@ -39,7 +39,7 @@ export function NavBar() {
                 <Icon className={cn("w-5 h-5", isActive && "stroke-[2.5px]")} />
               </div>
               <span className={cn(
-                "text-[10px] uppercase tracking-wider font-bold",
+                "text-[9px] uppercase tracking-wider font-bold text-center",
                 !isActive && "hidden"
               )}>{item.label}</span>
             </Link>
