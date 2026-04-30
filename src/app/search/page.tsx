@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState } from "react";
@@ -43,14 +42,14 @@ export default function SearchPage() {
       if (found) {
         setResult(found);
       } else {
-        // 2. Fallback to Gemini AI if not found locally
+        // 2. Fallback to VocaBuddy AI (Gemini) if not found locally
         const aiResult = await lookupWordDetails({ word: searchTerm });
         if (aiResult) {
           setResult(aiResult);
         } else {
           toast({
             title: "Word Not Found",
-            description: "Even Gemini couldn't find details for that one. Try something else!",
+            description: "Even VocaBuddy couldn't find details for that one. Try something else!",
             variant: "destructive",
           });
         }
@@ -107,7 +106,7 @@ export default function SearchPage() {
         <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <h1 className="text-3xl font-bold tracking-tight">Explore the Library</h1>
-            <p className="text-muted-foreground">Search our curated list or ask Gemini to define a new word.</p>
+            <p className="text-muted-foreground">Search our curated list or ask VocaBuddy to define a new word.</p>
           </div>
           
           <div className="flex items-center space-x-2 bg-white/50 border border-border px-3 py-1.5 rounded-full shadow-sm self-start sm:self-center">
@@ -155,7 +154,7 @@ export default function SearchPage() {
               <div className="p-4 rounded-full bg-primary/10 animate-pulse">
                 <Sparkles className="w-8 h-8 text-primary" />
               </div>
-              <p className="text-lg font-bold text-muted-foreground">Gemini is analyzing the word...</p>
+              <p className="text-lg font-bold text-muted-foreground">VocaBuddy is analyzing the word...</p>
             </div>
           )}
 
@@ -173,9 +172,9 @@ export default function SearchPage() {
           {!result && !isSearching && (
              <Alert variant="default" className="border-accent/20 bg-accent/5">
                <Info className="h-4 w-4 text-accent" />
-               <AlertTitle className="text-accent font-bold">Powered by Gemini AI</AlertTitle>
+               <AlertTitle className="text-accent font-bold">Powered by VocaBuddy AI</AlertTitle>
                <AlertDescription>
-                 Search for any word in the English language. If it's not in our library, Gemini will generate details for you instantly.
+                 Search for any word in the English language. If it's not in our library, VocaBuddy will generate details for you instantly.
                </AlertDescription>
              </Alert>
           )}
